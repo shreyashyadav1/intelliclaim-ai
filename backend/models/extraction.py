@@ -41,8 +41,8 @@ _EMPTY_MARKERS = {
 _DATE_FORMATS = ("%Y/%m/%d", "%m/%d/%Y", "%m-%d-%Y", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y")
 
 
-def clean_text(value: Any) -> str | None:
-    """Normalise a model-provided text value; None when empty or not a scalar."""
+def normalise_text(value: Any) -> str | None:
+    """A scalar value as text with whitespace runs collapsed; None when empty or not a scalar."""
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, int):
@@ -54,7 +54,19 @@ def clean_text(value: Any) -> str | None:
     text = " ".join(value.split())
     if text.lower() in _EMPTY_MARKERS:
         return None
-    return text[:MAX_FIELD_LENGTH]
+    return text
+
+
+def clean_text(value: Any) -> str | None:
+    """Normalise a model-provided text value; None when empty or not a scalar."""
+    text = normalise_text(value)
+    return None if text is None else text[:MAX_FIELD_LENGTH]
+
+
+def parse_cost(value: Any) -> float | None:
+    """A treatment cost such as 28500 or "$28,500.00" rounded to cents; None if unreadable or negative."""
+    amount = parse_amount(value)
+    return round(amount, 2) if amount is not None and amount >= 0 else None
 
 
 def parse_date(value: Any) -> str | None:
@@ -103,8 +115,7 @@ class ExtractedClaimFields(BaseModel):
     @field_validator("treatment_cost", mode="before")
     @classmethod
     def _coerce_cost(cls, value: Any) -> float | None:
-        amount = parse_amount(value)
-        return round(amount, 2) if amount is not None and amount >= 0 else None
+        return parse_cost(value)
 
     @field_validator(*DATE_FIELDS, mode="before")
     @classmethod
