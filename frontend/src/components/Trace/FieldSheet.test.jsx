@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CLAIM_FIELDS, traceFields } from '../../utils/trace';
 import FieldSheet from './FieldSheet';
 
@@ -39,5 +39,24 @@ describe('FieldSheet', () => {
     expect(screen.getByText('Corrected by a reviewer')).toBeInTheDocument();
     expect(screen.getByText('Extraction found no value')).toBeInTheDocument();
     expect(screen.getByText('2 of 11 fields have a value. 1 corrected by a reviewer.')).toBeInTheDocument();
+  });
+
+  it('has no edit controls unless it is given an edit state', () => {
+    const trace = traceFields('Patient: Dana Whitfield', fields);
+    render(<FieldSheet fields={fields} trace={trace} onActivate={noop} onLocate={noop} />);
+
+    expect(screen.getByRole('button', { name: 'Show patient name in the document: Line 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('offers an Edit button for every field when given an edit state', () => {
+    const onStart = vi.fn();
+    const edit = { key: null, saving: false, error: null, savedKey: null, disabled: false, onStart, onCancel: noop, onSave: noop };
+    render(<FieldSheet fields={fields} onActivate={noop} onLocate={noop} edit={edit} />);
+
+    expect(screen.getAllByRole('button', { name: /^Edit / })).toHaveLength(CLAIM_FIELDS.length);
+    screen.getByRole('button', { name: 'Edit provider id' }).click();
+    expect(onStart).toHaveBeenCalledWith('provider_id');
   });
 });

@@ -68,8 +68,8 @@ function useClaimSource(claimId, documentIds) {
   return { list, documents, selectedId, setSelectedId: setChosenId, full };
 }
 
-function DecisionButtons({ claim, pendingStatus, validating, onUpdateStatus, onValidate }) {
-  const busy = Boolean(pendingStatus) || validating;
+function DecisionButtons({ claim, pendingStatus, validating, savingField, onUpdateStatus, onValidate }) {
+  const busy = Boolean(pendingStatus) || validating || savingField;
   return (
     <>
       {STATUS_ACTIONS.map(({ status, label, icon: Icon, id }) => (
@@ -144,6 +144,7 @@ export default function ClaimDetail({
   validation,
   onValidate,
   onDismissValidationError,
+  fieldEdit,
 }) {
   const documentIds = useMemo(() => claim.document_ids ?? [], [claim.document_ids]);
   const source = useClaimSource(claim.id, documentIds);
@@ -198,6 +199,7 @@ export default function ClaimDetail({
             claim={claim}
             pendingStatus={pendingStatus}
             validating={validation.running}
+            savingField={Boolean(fieldEdit?.saving)}
             onUpdateStatus={onUpdateStatus}
             onValidate={onValidate}
           />
@@ -247,6 +249,7 @@ export default function ClaimDetail({
             activeKey={activeKey}
             onActivate={preview}
             onLocate={locate}
+            edit={fieldEdit}
           />
           <RiskSection claim={claim} validation={validation} />
         </div>
