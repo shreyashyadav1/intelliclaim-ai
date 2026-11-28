@@ -20,6 +20,7 @@ python -m evals.run --suite extraction --limit 20        # LLM suites, first 20 
 python -m evals.run --suite rag-answer --offset 120      # LLM suites, items 121 onward (combines with --limit)
 python -m evals.run --suite rag-answer --question q-069 --question q-131   # rag-answer, chosen questions only
 python -m evals.run --suite all              # everything (LLM suites skip without a key)
+python -m evals.run --dataset heldout --suite retrieval --suite classification   # the held-out set
 ```
 
 Each run writes `results.json` (metrics, per-item details, command, commit,
@@ -51,7 +52,9 @@ Environment variables (all optional):
 `python -m evals.dataset.generate` builds everything from a fixed seed (`SEED
 = 7341` in `evals/dataset/documents.py`), so the same code and package versions
 always produce the same data; `--check` exits 1 if the committed JSON differs
-from a fresh build, and a unit test does the same check.
+from a fresh build, and a unit test does the same check. Both commands cover
+the main set described here and the [held-out set](#held-out-set); `--dataset`
+picks one.
 
 - **60 documents** from 24 patient episodes: 24 medical invoices, 12
   outpatient medical reports, 12 two-page discharge summaries and 12 policy
@@ -603,6 +606,206 @@ python -m evals.run --suite risk --llm --limit 50 # rules + AI review on 50 clai
 Groq's free tier limits requests and tokens per minute and per day; the
 suites wait and retry when rate-limited, and `--limit` keeps a run small.
 
+## Held-out set
+
+The results above are in-sample for three choices: the keyword lists
+(`fcb47d1`), the exact identifier matches (`6f4061d`) and the neighbouring
+chunks (`ee740c1`) were all designed after looking at failures on the main
+set. The held-out set measures the same suites on documents and questions
+that none of them has seen.
+
+### What it contains
+
+`evals/dataset/heldout.py` builds it with the main generator's helpers and
+ground-truth schema from its own seed (`HELDOUT_SEED = 58219`), but everything
+a reader sees is new: people, hospitals, insurers, diagnoses, field labels,
+section order, the disclaimer and the question wording. A unit test checks
+that no person, organisation, field label, heading or question template of
+the main set appears in it.
+
+- **30 documents** from 12 patient episodes: the main set's four families,
+  each in two layouts, one of them prose.
+
+  | Family (class) | Layouts |
+  |---|---|
+  | 12 invoices (`invoice`) | itemized statement with the charges first and the patient's details last; billing letter |
+  | 6 medical reports (`medical_report`) | SOAP clinic note; specialist's consultation letter to the referring doctor |
+  | 6 discharge summaries (`discharge_summary`) | two-page discharge record with the dates and medicines on page 2; one-page letter to the family doctor |
+  | 6 policy documents (`policy_document`) | certificate of coverage; plan letter |
+
+- **Document numbers** in the three shapes billing and records systems use:
+  digits only (8-digit account numbers on statements, 7-digit encounter
+  numbers on discharge letters), letters and digits without a separator
+  (visit numbers such as `V72506137` on SOAP notes; member IDs such as
+  `LWK84277659`, printed on every document of the patient) and references
+  with separators (`HB/2026/32069` on billing letters, `OPD/26/6563` on
+  consultation letters, `IP-26-39192` on discharge records). Phone numbers
+  use the 555-0100 to 555-0199 range, and no number has the shape of an NPI
+  or an SSN.
+- **114 questions** (`data/heldout/qa.json`): 48 identifier, 36 descriptive
+  and 24 paraphrase questions, with the main set's definitions of the three
+  styles, and 6 unanswerable ones about facts no held-out document states (a
+  prompt-payment discount, late-payment interest, a weight, a blood type, a
+  premium).
+
+The JSON is committed and the PDFs render on demand into
+`data/generated/text/heldout/` and `data/generated/scanned/heldout/`;
+`python -m evals.dataset.generate --check` covers both sets. The templates
+were written with the keyword lists and the retrieval code in view, so the set
+is not blind: they were written to differ from the main set, committed in
+`92f2c96` before any suite ran on them, and not changed afterwards.
+
+### Runs G and H
+
+| Run | Command (from `backend/`) | Date (UTC) | Commit | Platform |
+|---|---|---|---|---|
+| G | `python -m evals.run --suite retrieval --suite classification --check-thresholds --output-dir evals/results/20261128-main` | 2026-11-28 08:45 | `a1128bb` | macOS 27.2.1 arm64, Python 3.13.14 |
+| H | `python -m evals.run --dataset heldout --suite retrieval --suite classification --output-dir evals/results/20261128-heldout` | 2026-11-28 08:46 | `a1128bb` | macOS 27.2.1 arm64, Python 3.13.14 |
+
+Both runs use the same code, production settings and scoring; only the
+documents and questions differ. Run G met the main-set thresholds of both
+suites and reproduced run E exactly (every metric, and the rank of each of the 216
+questions), with classification as in runs A and B. Run H repeated with
+`--check-thresholds` at `fb6491c` (2026-11-28 08:51 UTC) gave the same rank
+for every question and the same classification.
+
+### Retrieval on the held-out set
+
+108 answerable questions over 30 documents. Every held-out page fits in one
+384-token chunk, so the index has 33 chunks against the main set's 72, and a
+top-5 list covers 5 of 33 chunks instead of 5 of 72. That makes recall@5
+easier to reach on this set, so the vector-only rows are not comparable
+between the sets.
+
+| Mode | Set | Recall@1 | Recall@3 | Recall@5 | MRR@10 | Answer in context |
+|---|---|---|---|---|---|---|
+| vector | main (G) | 0.449 | 0.616 | 0.653 | 0.553 | 0.653 |
+| vector | held-out (H) | 0.389 | 0.611 | 0.704 | 0.524 | 0.704 |
+| hybrid, fusion only | main (G) | 0.648 | 0.843 | 0.907 | 0.756 | 0.907 |
+| hybrid, fusion only | held-out (H) | 0.630 | 0.880 | 0.889 | 0.749 | 0.889 |
+| hybrid, the default | main (G) | 0.870 | 0.995 | **1.000** | 0.930 | **1.000** |
+| hybrid, the default | held-out (H) | 0.732 | 0.935 | **0.935** | 0.825 | **0.935** |
+
+"Answer in context" is the answer as printed in the top 5 chunks plus their
+neighbours, which is what the model is sent.
+
+By question style (recall@1 / recall@5 / MRR):
+
+| Style (main / held-out questions) | Main, hybrid | Held-out, vector | Held-out, fusion only | Held-out, hybrid |
+|---|---|---|---|---|
+| identifier (96 / 48) | 1.000 / 1.000 / 1.000 | 0.083 / 0.542 / 0.280 | 0.438 / 0.792 / 0.603 | 0.667 / 0.896 / 0.773 |
+| descriptive (72 / 36) | 0.736 / 1.000 / 0.866 | 0.694 / 0.833 / 0.757 | 0.833 / 0.944 / 0.888 | 0.833 / 0.944 / 0.888 |
+| paraphrase (48 / 24) | 0.812 / 1.000 / 0.887 | 0.542 / 0.833 / 0.664 | 0.708 / 1.000 / 0.833 | 0.708 / 1.000 / 0.833 |
+
+Identifier questions by the shape of the number they name (questions whose
+source document is in the top 5, counted from run H's per-question rows):
+
+| Number | Questions | Vector | Fusion only | Hybrid |
+|---|---|---|---|---|
+| digits only (account, encounter) | 15 | 11 | 15 | 15 |
+| with a separator (`HB/2026/…`, `OPD/26/…`, `IP-26-…`) | 18 | 7 | 13 | **18** |
+| letters and digits without a separator (visit number, member ID) | 15 | 8 | 10 | 10 |
+
+The exact identifier step carries over to reference formats the main set
+does not have, slashes included: it lifts 5 questions from 6th, 7th or
+outside the top 10 to first, and no question ranks lower than without it. It
+cannot help with numbers that join letters and digits without a separator,
+because `identifier_tokens` only counts tokens with a `-`, `.` or `/`.
+
+**The 7 misses** (source document not in the top 5). The BM25 and vector
+ranks come from a diagnostic on the same index and retrievers (2026-11-28,
+`a1128bb`); the fused rank is run H's.
+
+| Question | Style, source | BM25 | Vector (top 20) | Fused |
+|---|---|---|---|---|
+| hq-022 Which clinician saw the patient on visit V98169142? | identifier, SOAP note | 2 | 20 | 7 |
+| hq-025 Which clinician saw the patient on visit V72506137? | identifier, SOAP note | 2 | not in top 20 | not in top 10 |
+| hq-043 Which clinician saw the patient on visit V91754094? | identifier, SOAP note | 1 | not in top 20 | not in top 10 |
+| hq-101 How large is the deductible for member ID LWK67634571? | identifier, plan letter | 1 | 18 | 7 |
+| hq-111 How large is the deductible for member ID LWK84277659? | identifier, plan letter | 1 | 17 | 7 |
+| hq-012 What out-of-pocket limit does Sarah Mueller's plan letter give? | descriptive, plan letter | 1 | 16 | 7 |
+| hq-015 What do the charges in Jacqueline Miller's billing letter come to? | descriptive, billing letter | 1 | 13 | 7 |
+
+All 7 are the failure run E described: BM25 puts the source document first
+or second, the vector search 13th or lower, and reciprocal rank fusion, which
+keeps only ranks, places it 7th or below. On the main set the exact
+identifier step removed this failure because every number had a separator;
+here 5 of the misses name a number without one, and 2 name only the patient.
+The SOAP notes are the hardest case: the question's "clinician" does not
+occur in them (they say "Seen ... by"), so BM25 itself ranks a discharge
+record above two of them.
+
+Neighbouring chunks change nothing here (answer in context 0.935 with and
+without them): every page is one chunk, and every discharge-record question
+has its answer on page 2, which also carries the patient's name and the
+admission number. This set does not test that fix.
+
+The grid in `summary.md` agrees with the main set on chunk size and disagrees
+on fusion weights. Vector-only answer-in-top-5 is again best at 384 and 512
+tokens (0.704, against 0.685 at 256 and 0.518 at 128). But hybrid 0.3/0.7 and
+0.2/0.8 reach recall@5 0.982 at 384 tokens without lowering any style's MRR
+below vector-only on this set, whereas on the main set 0.3/0.7 lowers
+paraphrase MRR to 0.828 (vector-only 0.835), which is why the rule in [How the
+retrieval default was chosen](#how-the-retrieval-default-was-chosen) rejected
+it. The defaults stay as they are: choosing the weights on this set would
+make it in-sample.
+
+### Classification on the held-out set
+
+Keyword classifier on the 30 text-layer documents: **accuracy 0.767 (23 of
+30), macro F1 0.771**, against 1.000 and 1.000 on the main set (run G).
+
+| Class | Precision | Recall | F1 | Support |
+|---|---|---|---|---|
+| medical_report | 0.429 | 0.500 | 0.462 | 6 |
+| invoice | 1.000 | 0.917 | 0.957 | 12 |
+| discharge_summary | 1.000 | 0.500 | 0.667 | 6 |
+| policy_document | 1.000 | 1.000 | 1.000 | 6 |
+
+By layout: itemized statements 6 of 6, billing letters 5 of 6, SOAP notes 0
+of 3, consultation letters 3 of 3, discharge records 3 of 3, discharge letters
+0 of 3, certificates of coverage 3 of 3 and plan letters 3 of 3. The misses,
+with the keyword hits counted on the same text:
+
+- **SOAP notes → `other`** (3): no keyword of any class occurs. The notes say
+  "clinic visit note", "assessment", "BP" and "pulse"; the medical-report
+  list looks for phrases such as "medical report", "examination", "findings"
+  and "physician".
+- **Discharge letters → `medical_report`** (3): the only discharge keyword is
+  "admitted" (the letters say "went home", not "discharged"), and the
+  signature "Attending physician" matches "physician" (one letter also
+  mentions an MRI). A tie goes to the first class in the keyword table,
+  `medical_report`.
+- **One billing letter → `medical_report`**: "charges" (invoice), "claim
+  number" (claim form) and "examination", from the line item "Otoscopic
+  examination", score one point each, and the tie again goes to
+  `medical_report`.
+
+The correct predictions are thinner than the accuracy suggests: 4 of the 5
+correct billing letters score one point for invoice and one for claim form and
+win only on table order, and each consultation letter matches a single
+keyword ("examination"). The policy vocabulary added in `fcb47d1` carries
+over: every policy document scores 3 to 7 policy keywords. The keyword lists
+were not changed.
+
+### What the held-out numbers mean
+
+- Out of sample, the default retriever puts the source document in the top 5
+  for 0.935 of the questions instead of 1.000, and the keyword classifier
+  labels 0.767 of the documents correctly instead of 1.000. Each figure comes
+  from one deterministic run.
+- The set is small: one question moves recall by 0.009 and one document moves
+  accuracy by 0.033, and each layout is a single template, so all three SOAP
+  notes fail for one reason.
+- It is still synthetic and cleanly laid out, and every question still names
+  a patient or a document number.
+- Do not tune on it. A change made in response to these misses (another
+  identifier shape, new keywords, other fusion weights) needs a new held-out
+  set to be measured; on this one its result would be in-sample.
+- The OCR, extraction and rag-answer suites also accept `--dataset heldout`
+  but have not been run on it: this machine has no Tesseract, and the LLM
+  suites need a Groq key.
+
 ## Thresholds and CI
 
 `.github/workflows/backend-ci.yml` has an "Offline evals" job that installs
@@ -624,6 +827,20 @@ identifier step. Runs A and B met every threshold of the suites they ran
 that has thresholds but does not run (for example without tesseract) fails the
 check. After an intentional change to the pipeline or the dataset, re-run the
 suites and update the thresholds and this file from the new `summary.md`.
+
+The job then runs retrieval and classification on the [held-out
+set](#held-out-set) with `--dataset heldout --check-thresholds`, which reads
+`thresholds_heldout.json`, even when the main set misses a threshold. Its
+bounds sit just below run H: recall@5 0.91 for the default hybrid retriever
+(measured 0.935), 0.87 without exact identifier matches (0.889) and 0.68 for
+vector search (0.704), identifier recall@5 0.85 (0.896), MRR 0.80 (0.825),
+answer-in-context 0.91 (0.935), and classification accuracy 0.73 and macro F1
+0.71 (0.767 and 0.771). The recall bounds allow two more questions to miss the
+top 5, for platform near-ties; the classification bounds allow one more
+misclassified document (0.71 is the lowest macro F1 that a single further error
+can give). The repeat of run H at `fb6491c` met every bound. These are
+regression floors, not targets: raising them by changing the application would
+make the held-out set in-sample.
 
 ## Limitations
 

@@ -457,7 +457,9 @@ service, and an offline-evals job that fails when a metric drops below `backend/
   patient or document number, and the classifier keywords, the flag threshold, the extraction prompt and both
   retrieval fixes were tuned on the same sets, so the 1.000 figures describe this dataset, not real uploads. Each LLM
   suite ran once on Groq's free tier, extraction from scanned PDFs has not been measured, and the LLM review's weight
-  in the risk score is uncalibrated. Next: a held-out set of differently templated documents.
+  in the risk score is uncalibrated. On 30 held-out documents written from different templates (run H, 2026-11-28),
+  hybrid recall@5 is 0.935 and keyword classification accuracy 0.767: see
+  [Held-out set](backend/evals/README.md#held-out-set).
 - **Rule gaps** found by the risk evaluation: fuzzy name matching for duplicates, cost outliers relative to the usual
   price of a procedure, and service dates after discharge. The LLM review covers some of them at the cost of more
   false positives.
