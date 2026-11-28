@@ -130,8 +130,9 @@ dates and amounts are coerced (an unparseable value becomes `null`), text is len
 recognisable field is rejected with HTTP 502. The risk review is validated the same way (flags filtered, scores
 clamped to 0-100). Prompts mark document text as data, not instructions. `completeness` reports how many of the
 eleven fields were found (it is not a model confidence). The trade-off: a value the model gets wrong is still stored.
-The claim screen shows the line each value was found on, so a reviewer can catch it before approving, but fields
-cannot be corrected in the UI yet.
+The claim screen shows the line each value was found on, so a reviewer can catch it before approving and correct it
+there. A correction goes through the same coercion, but a value it cannot read is rejected (422) instead of dropped,
+and extracting the document again keeps the corrected value.
 
 **No silent mock data.** Without a provider key, AI endpoints return 503. A provider failure returns 502 and leaves
 the claim untouched. Mock output exists only with `MOCK_LLM=true` and carries `"source": "mock"` (`ai_review.source`
@@ -413,7 +414,7 @@ Interactive documentation is served at `/docs`. Errors use `{"detail": "..."}`: 
 | System | `GET /api/health` (database, AI provider, mock mode), `GET /api/health/groq` |
 | Documents | `POST /api/documents/upload`, `GET /api/documents`, `GET /api/documents/{id}`, `DELETE /api/documents/{id}` (also removes vectors and claim links) |
 | Extraction | `POST /api/extract/{document_id}` (creates or updates the claim), `GET /api/extract/{document_id}/results` |
-| Claims | `GET /api/claims` (status, risk level and text filters), `GET /api/claims/{id}`, `PUT /api/claims/{id}`, `DELETE /api/claims/{id}`, `GET /api/claims/{id}/documents` |
+| Claims | `GET /api/claims` (status, risk level and text filters), `GET /api/claims/{id}`, `PUT /api/claims/{id}` (status, or corrections to the eleven fields, coerced like extraction output; other keys are a 422), `DELETE /api/claims/{id}`, `GET /api/claims/{id}/documents` |
 | Search | `POST /api/rag/query`, `POST /api/rag/index/{document_id}`, `POST /api/rag/index-all`, `GET /api/rag/stats` |
 | Validation | `POST /api/validate/{claim_id}`, `POST /api/batch-validate` (up to 100 claims), `GET /api/validate/flagged` |
 | Analytics | `GET /api/analytics/overview`, `/claims-trend`, `/risk-distribution`, `/recent-claims` |
@@ -461,8 +462,10 @@ service, and an offline-evals job that fails when a metric drops below `backend/
 - **Rule gaps** found by the risk evaluation: fuzzy name matching for duplicates, cost outliers relative to the usual
   price of a procedure, and service dates after discharge. The LLM review covers some of them at the cost of more
   false positives.
-- **Fields cannot be edited in the UI.** A reviewer can approve, reject or flag a claim after checking its source
-  lines, but a wrong value can only be corrected through `PUT /api/claims/{id}`.
+- **Corrections are not attributed or rescored.** A reviewer can correct any field on the claim page, and the claim
+  records the extracted value, the value replaced and the time (UTC), but not who made the change, because there are
+  no accounts. A correction marks the risk score stale instead of re-running validation, which can call the AI
+  provider and flag the claim; the score updates when someone validates the claim again.
 
 ## License
 
