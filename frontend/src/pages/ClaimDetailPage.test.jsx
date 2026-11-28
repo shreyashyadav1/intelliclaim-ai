@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../test/mockApi';
 import { renderWithRouter } from '../test/render';
@@ -112,6 +112,43 @@ describe('ClaimDetailPage', () => {
 
     expect(await screen.findByRole('region', { name: 'Text of invoice_dana.pdf' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show treatment cost in the document: Line 1' })).toBeInTheDocument();
+  });
+
+  it("shows a reviewer's correction and that the stored risk score predates it", async () => {
+    const invoice = { id: 'doc-1', filename: 'invoice_dana.pdf', document_class: 'invoice', processing_status: 'processed' };
+    mockApi({
+      'GET /claims/clm-1': {
+        data: {
+          ...claim,
+          document_ids: ['doc-1'],
+          policy_number: 'POL-2026-00002',
+          risk_score_stale: true,
+          corrections: {
+            policy_number: {
+              original_value: 'POL-2026-00001',
+              previous_value: 'POL-2026-00001',
+              corrected_at: '2026-11-28T09:15:00',
+            },
+          },
+        },
+      },
+      'GET /claims/clm-1/documents': { data: { documents: [invoice] } },
+      'GET /documents/doc-1': {
+        data: { ...invoice, extracted_text: 'Patient: Dana Whitfield\nPolicy: POL-2026-00001\nTotal due: $72,000.00' },
+      },
+    });
+    const { user } = renderClaim();
+
+    const extracted = await screen.findByRole('button', { name: 'Show the extracted policy number in the document: Line 2' });
+    const cell = extracted.closest('.field-cell');
+    expect(within(cell).getByText('POL-2026-00002')).toBeInTheDocument();
+    expect(within(cell).getByText('Corrected by a reviewer')).toBeInTheDocument();
+    expect(within(cell).getByText('Extracted as POL-2026-00001')).toBeInTheDocument();
+    expect(screen.getByText(/This score does not include the latest corrections yet/)).toBeInTheDocument();
+
+    // The document still highlights where the extracted value was found.
+    await user.click(extracted);
+    expect(screen.getByText('POL-2026-00001', { selector: 'mark' })).toHaveAttribute('data-active', 'true');
   });
 
   it('shows a not-found message instead of a sample claim', async () => {
