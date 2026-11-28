@@ -1,0 +1,1373 @@
+{
+  "seed": 58219,
+  "questions": [
+    {
+      "id": "hq-001",
+      "question": "What total charges appear on Sarah Jones's itemized statement?",
+      "answer": "11230.35",
+      "answer_type": "money",
+      "answer_text": "$11,230.35",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-030"
+      ]
+    },
+    {
+      "id": "hq-002",
+      "question": "What total charges appear on Maria Henderson's itemized statement?",
+      "answer": "8011.87",
+      "answer_type": "money",
+      "answer_text": "$8,011.87",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-005"
+      ]
+    },
+    {
+      "id": "hq-003",
+      "question": "How much was charged in total on account 91589087?",
+      "answer": "11230.35",
+      "answer_type": "money",
+      "answer_text": "$11,230.35",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-030"
+      ]
+    },
+    {
+      "id": "hq-004",
+      "question": "Which hospital sent the letter with reference HB/2026/32069?",
+      "answer": "Brindlecove Infirmary",
+      "answer_type": "text",
+      "answer_text": "Brindlecove Infirmary",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-001"
+      ]
+    },
+    {
+      "id": "hq-005",
+      "question": "How much did Maria Henderson's care cost in all?",
+      "answer": "8011.87",
+      "answer_type": "money",
+      "answer_text": "$8,011.87",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-005"
+      ]
+    },
+    {
+      "id": "hq-006",
+      "question": "What admission date does Sarah Jones's discharge record give?",
+      "answer": "2026-07-12",
+      "answer_type": "date",
+      "answer_text": "Admitted 12 Jul 2026",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-013"
+      ]
+    },
+    {
+      "id": "hq-007",
+      "question": "What were Jacqueline Miller's systolic and diastolic readings at the appointment?",
+      "answer": "133/91 mmHg",
+      "answer_type": "text",
+      "answer_text": "133/91 mmHg",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-028"
+      ]
+    },
+    {
+      "id": "hq-008",
+      "question": "How many days in hospital does Kari Carey's discharge letter mention?",
+      "answer": "7",
+      "answer_type": "number",
+      "answer_text": "after 7 days",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-008"
+      ]
+    },
+    {
+      "id": "hq-009",
+      "question": "What BP does the objective section of Denise Riley's visit note record?",
+      "answer": "139/71 mmHg",
+      "answer_type": "text",
+      "answer_text": "139/71 mmHg",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-012"
+      ]
+    },
+    {
+      "id": "hq-010",
+      "question": "On what date does member LWK67634571's coverage stop?",
+      "answer": "2027-02-28",
+      "answer_type": "date",
+      "answer_text": "ends on February 28, 2027",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-020"
+      ]
+    },
+    {
+      "id": "hq-011",
+      "question": "Which drug did Laurie Guzman leave the hospital with?",
+      "answer": "Aspirin",
+      "answer_type": "text",
+      "answer_text": "Aspirin",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-029"
+      ]
+    },
+    {
+      "id": "hq-012",
+      "question": "What out-of-pocket limit does Sarah Mueller's plan letter give?",
+      "answer": "2500.00",
+      "answer_type": "money",
+      "answer_text": "$2,500",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-022"
+      ]
+    },
+    {
+      "id": "hq-013",
+      "question": "When did the patient on encounter 3505530 leave the hospital?",
+      "answer": "2026-05-03",
+      "answer_type": "date",
+      "answer_text": "went home on May 3, 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-029"
+      ]
+    },
+    {
+      "id": "hq-014",
+      "question": "Who signed the letter with reference OPD/26/5083?",
+      "answer": "Timothy Doyle",
+      "answer_type": "text",
+      "answer_text": "Timothy Doyle",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-028"
+      ]
+    },
+    {
+      "id": "hq-015",
+      "question": "What do the charges in Jacqueline Miller's billing letter come to?",
+      "answer": "365.66",
+      "answer_type": "money",
+      "answer_text": "$365.66",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-025"
+      ]
+    },
+    {
+      "id": "hq-016",
+      "question": "Which hospital holds account 58113551?",
+      "answer": "Moonrake Point Hospital",
+      "answer_type": "text",
+      "answer_text": "Moonrake Point Hospital",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-016"
+      ]
+    },
+    {
+      "id": "hq-017",
+      "question": "How much did Lisa Morrow's care cost in all?",
+      "answer": "31206.16",
+      "answer_type": "money",
+      "answer_text": "$31,206.16",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-002"
+      ]
+    },
+    {
+      "id": "hq-018",
+      "question": "On what date does member TLA99492942's coverage stop?",
+      "answer": "2027-06-30",
+      "answer_type": "date",
+      "answer_text": "through 6/30/2027",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-009"
+      ]
+    },
+    {
+      "id": "hq-019",
+      "question": "What were Melissa Dixon's systolic and diastolic readings at the appointment?",
+      "answer": "112/79 mmHg",
+      "answer_type": "text",
+      "answer_text": "112/79 mmHg",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-018"
+      ]
+    },
+    {
+      "id": "hq-020",
+      "question": "Which hospital sent the letter with reference HB/2026/66651?",
+      "answer": "Peregrine Shoals Medical Center",
+      "answer_type": "text",
+      "answer_text": "Peregrine Shoals Medical Center",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-010"
+      ]
+    },
+    {
+      "id": "hq-021",
+      "question": "What is the highest amount Dylan Roberson would have to pay for their own care in a single year?",
+      "answer": "10500.00",
+      "answer_type": "money",
+      "answer_text": "$10,500",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-020"
+      ]
+    },
+    {
+      "id": "hq-022",
+      "question": "Which clinician saw the patient on visit V98169142?",
+      "answer": "Cynthia Key",
+      "answer_type": "text",
+      "answer_text": "Cynthia Key",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-012"
+      ]
+    },
+    {
+      "id": "hq-023",
+      "question": "What total does the letter with reference HB/2026/19094 give for the charges?",
+      "answer": "14766.41",
+      "answer_type": "money",
+      "answer_text": "$14,766.41",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-019"
+      ]
+    },
+    {
+      "id": "hq-024",
+      "question": "On what date does Kenneth Steele's discharge letter say the admission began?",
+      "answer": "2026-06-03",
+      "answer_type": "date",
+      "answer_text": "admitted under my care on June 3, 2026",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-011"
+      ]
+    },
+    {
+      "id": "hq-025",
+      "question": "Which clinician saw the patient on visit V72506137?",
+      "answer": "Crystal Rodriguez",
+      "answer_type": "text",
+      "answer_text": "Crystal Rodriguez",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-006"
+      ]
+    },
+    {
+      "id": "hq-026",
+      "question": "What out-of-pocket limit does Jacqueline Miller's certificate of coverage state?",
+      "answer": "5000.00",
+      "answer_type": "money",
+      "answer_text": "$5,000",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-007"
+      ]
+    },
+    {
+      "id": "hq-027",
+      "question": "Which hospital holds account 92035594?",
+      "answer": "Saffronmere Community Hospital",
+      "answer_type": "text",
+      "answer_text": "Saffronmere Community Hospital",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-005"
+      ]
+    },
+    {
+      "id": "hq-028",
+      "question": "What interest is charged on late payment under reference HB/2026/32069?",
+      "answer": null,
+      "answer_type": "none",
+      "answer_text": null,
+      "answerable": false,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-001"
+      ]
+    },
+    {
+      "id": "hq-029",
+      "question": "How many days in hospital does Kenneth Steele's discharge letter mention?",
+      "answer": "6",
+      "answer_type": "number",
+      "answer_text": "after 6 days",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-011"
+      ]
+    },
+    {
+      "id": "hq-030",
+      "question": "What were Dylan Roberson's systolic and diastolic readings at the appointment?",
+      "answer": "113/71 mmHg",
+      "answer_type": "text",
+      "answer_text": "113/71 mmHg",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-021"
+      ]
+    },
+    {
+      "id": "hq-031",
+      "question": "What blood type is recorded for the patient on encounter 6135205?",
+      "answer": null,
+      "answer_type": "none",
+      "answer_text": null,
+      "answerable": false,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-011"
+      ]
+    },
+    {
+      "id": "hq-032",
+      "question": "What admission date does Lisa Morrow's discharge record give?",
+      "answer": "2026-03-15",
+      "answer_type": "date",
+      "answer_text": "Admitted 15 Mar 2026",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-027"
+      ]
+    },
+    {
+      "id": "hq-033",
+      "question": "When did the patient on admission IP-26-86965 leave the hospital?",
+      "answer": "2026-03-19",
+      "answer_type": "date",
+      "answer_text": "discharged 19 Mar 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-027"
+      ]
+    },
+    {
+      "id": "hq-034",
+      "question": "What do the charges in Laurie Guzman's billing letter come to?",
+      "answer": "23555.07",
+      "answer_type": "money",
+      "answer_text": "$23,555.07",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-001"
+      ]
+    },
+    {
+      "id": "hq-035",
+      "question": "What was the patient's weight according to the letter with reference OPD/26/6563?",
+      "answer": null,
+      "answer_type": "none",
+      "answer_text": null,
+      "answerable": false,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-004"
+      ]
+    },
+    {
+      "id": "hq-036",
+      "question": "How much was charged in total on account 88816551?",
+      "answer": "31206.16",
+      "answer_type": "money",
+      "answer_text": "$31,206.16",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-002"
+      ]
+    },
+    {
+      "id": "hq-037",
+      "question": "Which hospital sent the letter with reference HB/2026/19094?",
+      "answer": "Hollyvane Medical Center",
+      "answer_type": "text",
+      "answer_text": "Hollyvane Medical Center",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-019"
+      ]
+    },
+    {
+      "id": "hq-038",
+      "question": "What blood pressure does Sarah Mueller's consultation letter give?",
+      "answer": "124/63 mmHg",
+      "answer_type": "text",
+      "answer_text": "124/63 mmHg",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-004"
+      ]
+    },
+    {
+      "id": "hq-039",
+      "question": "How much was charged in total on account 58113551?",
+      "answer": "371.19",
+      "answer_type": "money",
+      "answer_text": "$371.19",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-016"
+      ]
+    },
+    {
+      "id": "hq-040",
+      "question": "What admission date does Maria Henderson's discharge record give?",
+      "answer": "2026-07-09",
+      "answer_type": "date",
+      "answer_text": "Admitted 9 Jul 2026",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-024"
+      ]
+    },
+    {
+      "id": "hq-041",
+      "question": "What do the charges in Dylan Roberson's billing letter come to?",
+      "answer": "146.01",
+      "answer_type": "money",
+      "answer_text": "$146.01",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-014"
+      ]
+    },
+    {
+      "id": "hq-042",
+      "question": "Who signed the letter with reference OPD/26/6691?",
+      "answer": "Thomas Ramos",
+      "answer_type": "text",
+      "answer_text": "Thomas Ramos",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-021"
+      ]
+    },
+    {
+      "id": "hq-043",
+      "question": "Which clinician saw the patient on visit V91754094?",
+      "answer": "Teresa Hernandez",
+      "answer_type": "text",
+      "answer_text": "Teresa Hernandez",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-018"
+      ]
+    },
+    {
+      "id": "hq-044",
+      "question": "What blood pressure does Jacqueline Miller's consultation letter give?",
+      "answer": "133/91 mmHg",
+      "answer_type": "text",
+      "answer_text": "133/91 mmHg",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-028"
+      ]
+    },
+    {
+      "id": "hq-045",
+      "question": "How much did Dylan Roberson's care cost in all?",
+      "answer": "146.01",
+      "answer_type": "money",
+      "answer_text": "$146.01",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-014"
+      ]
+    },
+    {
+      "id": "hq-046",
+      "question": "On what date does member LWK84277659's coverage stop?",
+      "answer": "2026-12-31",
+      "answer_type": "date",
+      "answer_text": "ends on December 31, 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-003"
+      ]
+    },
+    {
+      "id": "hq-047",
+      "question": "When did the patient on encounter 3676080 leave the hospital?",
+      "answer": "2026-04-08",
+      "answer_type": "date",
+      "answer_text": "went home on April 8, 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-008"
+      ]
+    },
+    {
+      "id": "hq-048",
+      "question": "How much did Denise Riley's care cost in all?",
+      "answer": "371.19",
+      "answer_type": "money",
+      "answer_text": "$371.19",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-016"
+      ]
+    },
+    {
+      "id": "hq-049",
+      "question": "What total charges appear on Denise Riley's itemized statement?",
+      "answer": "371.19",
+      "answer_type": "money",
+      "answer_text": "$371.19",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-016"
+      ]
+    },
+    {
+      "id": "hq-050",
+      "question": "How many days in hospital does Laurie Guzman's discharge letter mention?",
+      "answer": "5",
+      "answer_type": "number",
+      "answer_text": "after 5 days",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-029"
+      ]
+    },
+    {
+      "id": "hq-051",
+      "question": "On what date does member TLA13294070's coverage stop?",
+      "answer": "2026-12-31",
+      "answer_type": "date",
+      "answer_text": "ends on December 31, 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-022"
+      ]
+    },
+    {
+      "id": "hq-052",
+      "question": "What out-of-pocket limit does Laurie Guzman's certificate of coverage state?",
+      "answer": "13500.00",
+      "answer_type": "money",
+      "answer_text": "$13,500",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-009"
+      ]
+    },
+    {
+      "id": "hq-053",
+      "question": "What total does the letter with reference HB/2026/03080 give for the charges?",
+      "answer": "146.01",
+      "answer_type": "money",
+      "answer_text": "$146.01",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-014"
+      ]
+    },
+    {
+      "id": "hq-054",
+      "question": "What blood pressure does Dylan Roberson's consultation letter give?",
+      "answer": "113/71 mmHg",
+      "answer_type": "text",
+      "answer_text": "113/71 mmHg",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-021"
+      ]
+    },
+    {
+      "id": "hq-055",
+      "question": "When did the patient on admission IP-26-03848 leave the hospital?",
+      "answer": "2026-07-11",
+      "answer_type": "date",
+      "answer_text": "discharged 11 Jul 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-024"
+      ]
+    },
+    {
+      "id": "hq-056",
+      "question": "What out-of-pocket limit does Lisa Morrow's certificate of coverage state?",
+      "answer": "5000.00",
+      "answer_type": "money",
+      "answer_text": "$5,000",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-015"
+      ]
+    },
+    {
+      "id": "hq-057",
+      "question": "How much was charged in total on account 41338865?",
+      "answer": "232.88",
+      "answer_type": "money",
+      "answer_text": "$232.88",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-017"
+      ]
+    },
+    {
+      "id": "hq-058",
+      "question": "When did the patient on encounter 6135205 leave the hospital?",
+      "answer": "2026-06-09",
+      "answer_type": "date",
+      "answer_text": "went home on June 9, 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-011"
+      ]
+    },
+    {
+      "id": "hq-059",
+      "question": "What total does the letter with reference HB/2026/86048 give for the charges?",
+      "answer": "242.08",
+      "answer_type": "money",
+      "answer_text": "$242.08",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-026"
+      ]
+    },
+    {
+      "id": "hq-060",
+      "question": "What out-of-pocket limit does Denise Riley's plan letter give?",
+      "answer": "3500.00",
+      "answer_type": "money",
+      "answer_text": "$3,500",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-003"
+      ]
+    },
+    {
+      "id": "hq-061",
+      "question": "What were Denise Riley's systolic and diastolic readings at the appointment?",
+      "answer": "139/71 mmHg",
+      "answer_type": "text",
+      "answer_text": "139/71 mmHg",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-012"
+      ]
+    },
+    {
+      "id": "hq-062",
+      "question": "What total does the letter with reference HB/2026/30510 give for the charges?",
+      "answer": "365.66",
+      "answer_type": "money",
+      "answer_text": "$365.66",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-025"
+      ]
+    },
+    {
+      "id": "hq-063",
+      "question": "When did the patient on admission IP-26-39192 leave the hospital?",
+      "answer": "2026-07-17",
+      "answer_type": "date",
+      "answer_text": "discharged 17 Jul 2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-013"
+      ]
+    },
+    {
+      "id": "hq-064",
+      "question": "What do the charges in Kenneth Steele's billing letter come to?",
+      "answer": "14766.41",
+      "answer_type": "money",
+      "answer_text": "$14,766.41",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-019"
+      ]
+    },
+    {
+      "id": "hq-065",
+      "question": "What is the highest amount Jacqueline Miller would have to pay for their own care in a single year?",
+      "answer": "5000.00",
+      "answer_type": "money",
+      "answer_text": "$5,000",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-007"
+      ]
+    },
+    {
+      "id": "hq-066",
+      "question": "Which drug did Lisa Morrow leave the hospital with?",
+      "answer": "Furosemide",
+      "answer_type": "text",
+      "answer_text": "Furosemide",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-027"
+      ]
+    },
+    {
+      "id": "hq-067",
+      "question": "On what date does member MFM20304771's coverage stop?",
+      "answer": "2026-12-31",
+      "answer_type": "date",
+      "answer_text": "through 12/31/2026",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-007"
+      ]
+    },
+    {
+      "id": "hq-068",
+      "question": "What is the highest amount Laurie Guzman would have to pay for their own care in a single year?",
+      "answer": "13500.00",
+      "answer_type": "money",
+      "answer_text": "$13,500",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-009"
+      ]
+    },
+    {
+      "id": "hq-069",
+      "question": "What were Sarah Mueller's systolic and diastolic readings at the appointment?",
+      "answer": "124/63 mmHg",
+      "answer_type": "text",
+      "answer_text": "124/63 mmHg",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-004"
+      ]
+    },
+    {
+      "id": "hq-070",
+      "question": "How large is the deductible for member ID TLA13294070?",
+      "answer": "750.00",
+      "answer_type": "money",
+      "answer_text": "$750",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-022"
+      ]
+    },
+    {
+      "id": "hq-071",
+      "question": "On what date does Kari Carey's discharge letter say the admission began?",
+      "answer": "2026-04-01",
+      "answer_type": "date",
+      "answer_text": "admitted under my care on April 1, 2026",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-008"
+      ]
+    },
+    {
+      "id": "hq-072",
+      "question": "What discount for prompt payment was applied to account 88816551?",
+      "answer": null,
+      "answer_type": "none",
+      "answer_text": null,
+      "answerable": false,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-002"
+      ]
+    },
+    {
+      "id": "hq-073",
+      "question": "What were Christy Rojas's systolic and diastolic readings at the appointment?",
+      "answer": "108/77 mmHg",
+      "answer_type": "text",
+      "answer_text": "108/77 mmHg",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-006"
+      ]
+    },
+    {
+      "id": "hq-074",
+      "question": "Which hospital sent the letter with reference HB/2026/30510?",
+      "answer": "Otterbrae General Hospital",
+      "answer_type": "text",
+      "answer_text": "Otterbrae General Hospital",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-025"
+      ]
+    },
+    {
+      "id": "hq-075",
+      "question": "On what date does Laurie Guzman's discharge letter say the admission began?",
+      "answer": "2026-04-28",
+      "answer_type": "date",
+      "answer_text": "admitted under my care on April 28, 2026",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-029"
+      ]
+    },
+    {
+      "id": "hq-076",
+      "question": "How much was charged in total on account 61361691?",
+      "answer": "13417.72",
+      "answer_type": "money",
+      "answer_text": "$13,417.72",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-023"
+      ]
+    },
+    {
+      "id": "hq-077",
+      "question": "What BP does the objective section of Melissa Dixon's visit note record?",
+      "answer": "112/79 mmHg",
+      "answer_type": "text",
+      "answer_text": "112/79 mmHg",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-018"
+      ]
+    },
+    {
+      "id": "hq-078",
+      "question": "What out-of-pocket limit does Dylan Roberson's plan letter give?",
+      "answer": "10500.00",
+      "answer_type": "money",
+      "answer_text": "$10,500",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-020"
+      ]
+    },
+    {
+      "id": "hq-079",
+      "question": "Which hospital sent the letter with reference HB/2026/86048?",
+      "answer": "Saltcairn Regional Medical Center",
+      "answer_type": "text",
+      "answer_text": "Saltcairn Regional Medical Center",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-026"
+      ]
+    },
+    {
+      "id": "hq-080",
+      "question": "Which hospital holds account 91589087?",
+      "answer": "Moonrake Point Hospital",
+      "answer_type": "text",
+      "answer_text": "Moonrake Point Hospital",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-030"
+      ]
+    },
+    {
+      "id": "hq-081",
+      "question": "What total charges appear on Sarah Mueller's itemized statement?",
+      "answer": "232.88",
+      "answer_type": "money",
+      "answer_text": "$232.88",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-017"
+      ]
+    },
+    {
+      "id": "hq-082",
+      "question": "Which drug did Sarah Jones leave the hospital with?",
+      "answer": "Ciprofloxacin",
+      "answer_type": "text",
+      "answer_text": "Ciprofloxacin",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-013"
+      ]
+    },
+    {
+      "id": "hq-083",
+      "question": "How long was Lisa Morrow's hospitalization according to the discharge record?",
+      "answer": "4",
+      "answer_type": "number",
+      "answer_text": "hospitalization: 4 days",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-027"
+      ]
+    },
+    {
+      "id": "hq-084",
+      "question": "How large is the deductible for member ID TLA44445438?",
+      "answer": "2000.00",
+      "answer_type": "money",
+      "answer_text": "$2,000",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-015"
+      ]
+    },
+    {
+      "id": "hq-085",
+      "question": "What do the charges in Melissa Dixon's billing letter come to?",
+      "answer": "718.93",
+      "answer_type": "money",
+      "answer_text": "$718.93",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-010"
+      ]
+    },
+    {
+      "id": "hq-086",
+      "question": "Who signed the letter with reference OPD/26/6563?",
+      "answer": "Pamela Harris",
+      "answer_type": "text",
+      "answer_text": "Pamela Harris",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-004"
+      ]
+    },
+    {
+      "id": "hq-087",
+      "question": "How much was charged in total on account 92035594?",
+      "answer": "8011.87",
+      "answer_type": "money",
+      "answer_text": "$8,011.87",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-005"
+      ]
+    },
+    {
+      "id": "hq-088",
+      "question": "How long was Sarah Jones's hospitalization according to the discharge record?",
+      "answer": "5",
+      "answer_type": "number",
+      "answer_text": "hospitalization: 5 days",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-013"
+      ]
+    },
+    {
+      "id": "hq-089",
+      "question": "Which drug did Kari Carey leave the hospital with?",
+      "answer": "Prednisone",
+      "answer_type": "text",
+      "answer_text": "Prednisone",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-008"
+      ]
+    },
+    {
+      "id": "hq-090",
+      "question": "What monthly premium does member LWK84277659 pay?",
+      "answer": null,
+      "answer_type": "none",
+      "answer_text": null,
+      "answerable": false,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-003"
+      ]
+    },
+    {
+      "id": "hq-091",
+      "question": "Which drug did Maria Henderson leave the hospital with?",
+      "answer": "Metronidazole",
+      "answer_type": "text",
+      "answer_text": "Metronidazole",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-024"
+      ]
+    },
+    {
+      "id": "hq-092",
+      "question": "Which hospital sent the letter with reference HB/2026/03080?",
+      "answer": "Brindlecove Infirmary",
+      "answer_type": "text",
+      "answer_text": "Brindlecove Infirmary",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-014"
+      ]
+    },
+    {
+      "id": "hq-093",
+      "question": "Which drug did Kenneth Steele leave the hospital with?",
+      "answer": "Ondansetron",
+      "answer_type": "text",
+      "answer_text": "Ondansetron",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-011"
+      ]
+    },
+    {
+      "id": "hq-094",
+      "question": "What total does the letter with reference HB/2026/32069 give for the charges?",
+      "answer": "23555.07",
+      "answer_type": "money",
+      "answer_text": "$23,555.07",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-001"
+      ]
+    },
+    {
+      "id": "hq-095",
+      "question": "What is the highest amount Lisa Morrow would have to pay for their own care in a single year?",
+      "answer": "5000.00",
+      "answer_type": "money",
+      "answer_text": "$5,000",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-015"
+      ]
+    },
+    {
+      "id": "hq-096",
+      "question": "How much did Melissa Dixon's care cost in all?",
+      "answer": "718.93",
+      "answer_type": "money",
+      "answer_text": "$718.93",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-010"
+      ]
+    },
+    {
+      "id": "hq-097",
+      "question": "What BP does the objective section of Christy Rojas's visit note record?",
+      "answer": "108/77 mmHg",
+      "answer_type": "text",
+      "answer_text": "108/77 mmHg",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-006"
+      ]
+    },
+    {
+      "id": "hq-098",
+      "question": "What do the charges in Christy Rojas's billing letter come to?",
+      "answer": "242.08",
+      "answer_type": "money",
+      "answer_text": "$242.08",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-026"
+      ]
+    },
+    {
+      "id": "hq-099",
+      "question": "Which hospital holds account 61361691?",
+      "answer": "Peregrine Shoals Medical Center",
+      "answer_type": "text",
+      "answer_text": "Peregrine Shoals Medical Center",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-023"
+      ]
+    },
+    {
+      "id": "hq-100",
+      "question": "How much did Laurie Guzman's care cost in all?",
+      "answer": "23555.07",
+      "answer_type": "money",
+      "answer_text": "$23,555.07",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-001"
+      ]
+    },
+    {
+      "id": "hq-101",
+      "question": "How large is the deductible for member ID LWK67634571?",
+      "answer": "4000.00",
+      "answer_type": "money",
+      "answer_text": "$4,000",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-020"
+      ]
+    },
+    {
+      "id": "hq-102",
+      "question": "What is the highest amount Sarah Mueller would have to pay for their own care in a single year?",
+      "answer": "2500.00",
+      "answer_type": "money",
+      "answer_text": "$2,500",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-022"
+      ]
+    },
+    {
+      "id": "hq-103",
+      "question": "How large is the deductible for member ID MFM20304771?",
+      "answer": "2000.00",
+      "answer_type": "money",
+      "answer_text": "$2,000",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-007"
+      ]
+    },
+    {
+      "id": "hq-104",
+      "question": "On what date does member TLA44445438's coverage stop?",
+      "answer": "2027-06-30",
+      "answer_type": "date",
+      "answer_text": "through 6/30/2027",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-015"
+      ]
+    },
+    {
+      "id": "hq-105",
+      "question": "Which hospital holds account 88816551?",
+      "answer": "Saffronmere Community Hospital",
+      "answer_type": "text",
+      "answer_text": "Saffronmere Community Hospital",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-002"
+      ]
+    },
+    {
+      "id": "hq-106",
+      "question": "What total charges appear on Lisa Morrow's itemized statement?",
+      "answer": "31206.16",
+      "answer_type": "money",
+      "answer_text": "$31,206.16",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-002"
+      ]
+    },
+    {
+      "id": "hq-107",
+      "question": "What total does the letter with reference HB/2026/66651 give for the charges?",
+      "answer": "718.93",
+      "answer_type": "money",
+      "answer_text": "$718.93",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-010"
+      ]
+    },
+    {
+      "id": "hq-108",
+      "question": "Which hospital holds account 41338865?",
+      "answer": "Hollyvane Medical Center",
+      "answer_type": "text",
+      "answer_text": "Hollyvane Medical Center",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-017"
+      ]
+    },
+    {
+      "id": "hq-109",
+      "question": "How long was Maria Henderson's hospitalization according to the discharge record?",
+      "answer": "2",
+      "answer_type": "number",
+      "answer_text": "hospitalization: 2 days",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-024"
+      ]
+    },
+    {
+      "id": "hq-110",
+      "question": "What total charges appear on Kari Carey's itemized statement?",
+      "answer": "13417.72",
+      "answer_type": "money",
+      "answer_text": "$13,417.72",
+      "answerable": true,
+      "style": "descriptive",
+      "source_document_ids": [
+        "ho-023"
+      ]
+    },
+    {
+      "id": "hq-111",
+      "question": "How large is the deductible for member ID LWK84277659?",
+      "answer": "1250.00",
+      "answer_type": "money",
+      "answer_text": "$1,250",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-003"
+      ]
+    },
+    {
+      "id": "hq-112",
+      "question": "What blood type is recorded for the patient on encounter 3676080?",
+      "answer": null,
+      "answer_type": "none",
+      "answer_text": null,
+      "answerable": false,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-008"
+      ]
+    },
+    {
+      "id": "hq-113",
+      "question": "What is the highest amount Denise Riley would have to pay for their own care in a single year?",
+      "answer": "3500.00",
+      "answer_type": "money",
+      "answer_text": "$3,500",
+      "answerable": true,
+      "style": "paraphrase",
+      "source_document_ids": [
+        "ho-003"
+      ]
+    },
+    {
+      "id": "hq-114",
+      "question": "How large is the deductible for member ID TLA99492942?",
+      "answer": "5500.00",
+      "answer_type": "money",
+      "answer_text": "$5,500",
+      "answerable": true,
+      "style": "identifier",
+      "source_document_ids": [
+        "ho-009"
+      ]
+    }
+  ]
+}
