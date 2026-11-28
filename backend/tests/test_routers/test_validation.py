@@ -104,6 +104,53 @@ async def test_validation_flags_status_only_at_high_risk(async_client, test_db):
     assert "claim-costly" in [claim["id"] for claim in listed]
 
 
+# --- A reviewer's correction makes the stored score stale ---------------------------------------
+
+
+async def test_validation_clears_the_stale_marker_a_correction_set(async_client, test_db):
+    await async_client.put("/api/claims/claim-test-001", json={"treatment_cost": 72000})
+    assert (await test_db.claims.find_one({"_id": "claim-test-001"}))["risk_score_stale"] is True
+
+    response = await async_client.post("/api/validate/claim-test-001")
+
+    assert response.status_code == 200
+    assert response.json()["risk_score"] == 15.0  # the corrected cost is over the $50,000 threshold
+    stored = await test_db.claims.find_one({"_id": "claim-test-001"})
+    assert stored["risk_score"] == 15.0
+    assert stored["risk_score_stale"] is False
+
+
+async def test_batch_validation_clears_the_stale_marker_too(async_client, test_db):
+    await async_client.put("/api/claims/claim-test-001", json={"diagnosis": "Cosmetic rhinoplasty"})
+
+    response = await async_client.post("/api/batch-validate", json={"claim_ids": ["claim-test-001"]})
+
+    assert response.json()["total_validated"] == 1
+    assert (await test_db.claims.find_one({"_id": "claim-test-001"}))["risk_score_stale"] is False
+
+
+async def test_a_correction_made_while_validation_runs_keeps_the_new_score_stale(async_client, test_db, monkeypatch):
+    from services.claim_service import save_corrections
+    from services.validation_service import validation_service
+
+    score_claim = validation_service.validate_claim
+
+    async def correct_during_validation(claim):
+        result = await score_claim(claim)  # scored with the cost as read: $12,800
+        current = await test_db.claims.find_one({"_id": claim["_id"]})
+        await save_corrections(test_db, current, {"treatment_cost": 72000.0})
+        return result
+
+    monkeypatch.setattr(validation_service, "validate_claim", correct_during_validation)
+    response = await async_client.post("/api/validate/claim-test-001")
+
+    assert response.status_code == 200
+    stored = await test_db.claims.find_one({"_id": "claim-test-001"})
+    assert stored["risk_score"] == response.json()["risk_score"] == 0.0  # stored, but it predates the correction
+    assert stored["treatment_cost"] == 72000.0
+    assert stored["risk_score_stale"] is True
+
+
 # --- Provider failures and batch limits ----------------------------------------------------
 
 GOOD_REVIEW = {"risk_flags": [], "ai_risk_score": 10, "summary": "Looks consistent."}

@@ -240,8 +240,9 @@ async def save_corrections(
 
     Setting a field back to its original value removes the entry, so the field is an
     extracted value again. Any changed field also marks the stored risk score stale
-    (risk_score_stale), because the score was calculated from the old values.
-    extraction_confidence is recalculated from the corrected fields.
+    (risk_score_stale), because the score was calculated from the old values;
+    validation clears the marker when it stores a new score. extraction_confidence is
+    recalculated from the corrected fields.
 
     The write only applies while the corrected fields still hold the values read in
     `claim`, so a concurrent change is never recorded with a wrong previous_value; a
