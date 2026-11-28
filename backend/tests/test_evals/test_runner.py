@@ -252,3 +252,102 @@ async def test_rag_answer_suite_asks_only_the_chosen_questions(rendered_to_tmp, 
     result = await rag_answer.run(ctx)
 
     assert [row["id"] for row in result["details"]["questions"]] == [q["id"] for q in expected]
+
+
+# --- The held-out dataset ---------------------------------------------------------------------
+
+
+def test_context_reads_the_chosen_dataset():
+    heldout = Context(dataset="heldout")
+    assert len(heldout.documents) == 30 and all(doc["id"].startswith("ho-") for doc in heldout.documents)
+    assert all(question["id"].startswith("hq-") for question in heldout.questions)
+    assert Context().documents[0]["id"] == "doc-001"
+    with pytest.raises(ValueError, match="no risk claims"):
+        heldout.risk_claims  # noqa: B018
+    with pytest.raises(ValueError, match="unknown dataset"):
+        Context(dataset="nope")
+
+
+def test_run_on_the_heldout_dataset(tmp_path, rendered_to_tmp):
+    output = tmp_path / "out"
+    assert runner.main(["--dataset", "heldout", "--suite", "classification", "--output-dir", str(output)]) == 0
+
+    results = json.loads((output / "results.json").read_text())
+    assert results["run"]["dataset"] == "heldout"
+    report = results["suites"]["classification"]["metrics"]["keyword"]
+    assert report["per_class"]["invoice"]["support"] == 12
+    assert report["per_class"]["policy_document"]["support"] == 6
+    assert "- Dataset: heldout" in (output / "summary.md").read_text()
+    assert len(list((rendered_to_tmp / "text" / "heldout").glob("ho-*.pdf"))) == 30
+
+
+def test_run_refuses_the_risk_suite_on_a_dataset_without_claims(capsys):
+    with pytest.raises(SystemExit) as exc:
+        runner.main(["--dataset", "heldout", "--suite", "offline"])
+    assert exc.value.code == 2
+    assert "heldout dataset has no risk claims" in capsys.readouterr().err
+
+
+def test_check_thresholds_defaults_to_the_datasets_own_file(tmp_path, rendered_to_tmp, monkeypatch):
+    import dataclasses
+
+    from evals.paths import DATASETS
+
+    thresholds = tmp_path / "thresholds_heldout.json"
+    thresholds.write_text(json.dumps({"classification": {"keyword.accuracy": {"min": 1.01}}}))
+    monkeypatch.setitem(DATASETS, "heldout", dataclasses.replace(DATASETS["heldout"], thresholds=thresholds))
+    output = tmp_path / "out"
+
+    code = runner.main(["--dataset", "heldout", "--suite", "classification", "--output-dir", str(output),
+                        "--check-thresholds"])
+
+    assert code == 1
+    assert "FAIL: classification: keyword.accuracy" in (output / "summary.md").read_text()
+
+
+def test_check_thresholds_needs_an_existing_file(tmp_path, capsys):
+    with pytest.raises(SystemExit) as exc:
+        runner.main(["--suite", "classification", "--check-thresholds", str(tmp_path / "missing.json")])
+    assert exc.value.code == 2
+    assert "thresholds file not found" in capsys.readouterr().err
+
+
+def test_retrieval_suite_runs_on_heldout_documents(rendered_to_tmp):
+    from evals.suites import retrieval
+
+    ctx = Context(dataset="heldout")
+    ctx.__dict__["documents"] = ctx.documents[:4]  # four documents (fake embeddings) keep the test fast
+    kept = {doc["id"] for doc in ctx.documents}
+    ctx.__dict__["questions"] = [q for q in ctx.questions if q["source_document_ids"][0] in kept]
+
+    result = retrieval.run(ctx)
+
+    assert result["status"] == "ok"
+    assert result["config"]["documents"] == 4
+    assert result["config"]["questions"] == sum(q["answerable"] for q in ctx.questions)
+    assert {row["id"] for row in result["details"]["questions"]} <= {q["id"] for q in ctx.questions}
+    assert 0 <= result["metrics"]["hybrid"]["recall@5"] <= 1
+    assert "answerable questions over 4 documents" in "\n".join(retrieval.summary(result))
+
+
+async def test_llm_and_ocr_suites_run_on_heldout_documents(rendered_to_tmp, groq_client, monkeypatch):
+    import utils.pdf_parser as pdf_parser
+
+    monkeypatch.setattr(pdf_parser, "tesseract_available", lambda: False)
+    ctx = Context(dataset="heldout", limit=2)
+    first, second = ctx.documents[:2]
+    groq_client.respond(first["fields"], second["fields"])
+    extracted = await extraction.run(ctx)
+    assert extracted["metrics"]["text_pdf"]["micro"]["f1"] == 1.0
+
+    questions = ctx.questions[:2]
+    groq_client.respond(*(f"{q['answer_text']} [1]" if q["answerable"] else "Not stated." for q in questions))
+    answered = await rag_answer.run(ctx)
+    assert [row["id"] for row in answered["details"]["questions"]] == [q["id"] for q in questions]
+
+    monkeypatch.setattr(pdf_parser, "tesseract_available", lambda: True)
+    monkeypatch.setattr(pdf_parser, "_ocr", lambda image: "Unreadable scan")
+    scanned = Context(dataset="heldout")
+    scanned.__dict__["documents"] = scanned.documents[:2]
+    assert ocr.run(scanned)["metrics"]["text_layer"]["field_values_found"] == 1.0
+    assert len(list((rendered_to_tmp / "scanned" / "heldout").glob("ho-*.pdf"))) == 2
