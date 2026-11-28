@@ -92,6 +92,26 @@ def test_risk_claims_are_labelled(dataset):
     assert set(types) == {"duplicate", "cost_outlier", "date_inconsistency", "missing_fields"}
 
 
+def test_each_dataset_renders_into_its_own_directory(tmp_path, monkeypatch):
+    monkeypatch.setattr(render, "TEXT_DIR", tmp_path / "text")
+    monkeypatch.setattr(render, "SCANNED_DIR", tmp_path / "scanned")
+    monkeypatch.setattr(render, "MANIFEST", tmp_path / "manifest.json")
+    main = [{"id": "doc-001", "filename": "doc-001.pdf", "pages": ["Main set page"]}]
+    other = [{"id": "ho-001", "filename": "ho-001.pdf", "pages": ["Held-out page"]}]
+
+    render.ensure_rendered(main, scanned=False)
+    first_render = render.text_pdf_path(main[0]).stat().st_mtime_ns
+    render.ensure_rendered(other, scanned=False, dataset="heldout")
+    render.ensure_rendered(main, scanned=False)  # still current: the held-out set has its own manifest
+
+    assert render.text_pdf_path(main[0]) == tmp_path / "text" / "doc-001.pdf"
+    assert render.text_pdf_path(main[0]).stat().st_mtime_ns == first_render
+    assert render.text_pdf_path(other[0], "heldout") == tmp_path / "text" / "heldout" / "ho-001.pdf"
+    assert render.scanned_pdf_path(other[0], "heldout") == tmp_path / "scanned" / "heldout" / "ho-001.pdf"
+    assert read_pdf(str(render.text_pdf_path(other[0], "heldout")), max_pages=1).text == "Held-out page"
+    assert sorted(path.name for path in tmp_path.glob("manifest*.json")) == ["manifest-heldout.json", "manifest.json"]
+
+
 def test_text_pdfs_read_back_as_the_ground_truth_and_scans_have_no_text_layer(dataset, tmp_path):
     doc = next(d for d in dataset["documents.json"][2]["documents"] if d["kind"] == "discharge_summary")
     text_pdf, scan_a, scan_b = tmp_path / "doc.pdf", tmp_path / "scan_a.pdf", tmp_path / "scan_b.pdf"
