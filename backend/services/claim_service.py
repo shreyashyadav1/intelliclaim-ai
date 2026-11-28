@@ -11,8 +11,8 @@ instead), and a claim whose documents contain no claim number gets a
 placeholder such as UNASSIGNED-3F9A2B7C1D, flagged with
 claim_number_is_placeholder so validation still treats it as missing.
 
-A corrected field has an entry in the claim's corrections map (see
-save_corrections).
+A corrected field has an entry in the claim's corrections map, and
+extraction never overwrites it (see save_corrections).
 """
 
 import logging
@@ -135,17 +135,19 @@ async def _merge_into_claim(
 
     overwrite=True is a re-extraction of a document already linked to the claim,
     so non-empty new values replace old ones. overwrite=False is another document
-    for the same claim, so it only fills fields that are still empty.
+    for the same claim, so it only fills fields that are still empty. Fields a
+    reviewer corrected keep the reviewer's value either way.
     """
+    corrected = claim.get("corrections") or {}
     updates: dict[str, Any] = {}
     for name, value in fields.items():
-        if value is None or name == "claim_number":
+        if value is None or name == "claim_number" or name in corrected:
             continue
         if overwrite or claim.get(name) in (None, ""):
             updates[name] = value
 
     new_number = fields["claim_number"]
-    may_rename = overwrite or claim.get("claim_number_is_placeholder")
+    may_rename = (overwrite or claim.get("claim_number_is_placeholder")) and "claim_number" not in corrected
     if new_number and new_number != claim.get("claim_number") and may_rename:
         clash = await db.claims.find_one({"claim_number": new_number, "_id": {"$ne": claim["_id"]}}, {"_id": 1})
         if clash is None:

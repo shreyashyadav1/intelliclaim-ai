@@ -268,6 +268,41 @@ async def test_reextraction_with_a_number_owned_by_another_claim_keeps_the_curre
     assert (await test_db.claims.find_one({"_id": "claim-test-001"}))["claim_number"] == "CLM-001"
 
 
+async def test_reextraction_keeps_a_reviewers_corrections(async_client, test_db, fake_groq):
+    await async_client.put(
+        "/api/claims/claim-test-001", json={"patient_name": "Jane A. Smith", "claim_number": "CLM-001-B"}
+    )
+    fake_groq.respond({"claim_number": "CLM-001", "patient_name": "Jane Smith", "treatment_cost": "13,100"})
+
+    response = await async_client.post("/api/extract/doc-test-002")
+
+    assert response.status_code == 200
+    assert response.json()["claim_number"] == "CLM-001-B"
+    claim = await test_db.claims.find_one({"_id": "claim-test-001"})
+    assert claim["patient_name"] == "Jane A. Smith"  # corrected: kept
+    assert claim["claim_number"] == "CLM-001-B"  # corrected: not renamed back
+    assert claim["treatment_cost"] == 13100.0  # not corrected: re-extracted
+    assert set(claim["corrections"]) == {"patient_name", "claim_number"}
+
+
+async def test_another_document_does_not_refill_a_field_a_reviewer_cleared(async_client, test_db, fake_groq):
+    await async_client.put("/api/claims/claim-test-002", json={"provider_id": None})
+    await test_db.documents.insert_one({
+        "_id": "doc-test-003",
+        "extracted_text": "Claim Number: CLM-002. Provider NPI-NEW",
+        "claim_id": None,
+        "processing_status": "processed",
+    })
+    fake_groq.respond({"claim_number": "CLM-002", "provider_id": "NPI-NEW"})
+
+    response = await async_client.post("/api/extract/doc-test-003")
+
+    assert response.json()["claim_id"] == "claim-test-002"
+    claim = await test_db.claims.find_one({"_id": "claim-test-002"})
+    assert claim["provider_id"] is None
+    assert "doc-test-003" in claim["document_ids"]
+
+
 async def test_stale_claim_link_is_repaired(async_client, test_db, fake_groq):
     await test_db.documents.update_one({"_id": "doc-test-001"}, {"$set": {"claim_id": "deleted-claim"}})
     fake_groq.respond(FULL_EXTRACTION)
