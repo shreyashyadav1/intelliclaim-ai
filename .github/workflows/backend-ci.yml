@@ -123,12 +123,22 @@ jobs:
       - name: Run offline evals (retrieval, OCR, classification, risk)
         run: python -m evals.run --suite offline --check-thresholds --output-dir "$RUNNER_TEMP/evals"
 
-      - name: Add the eval summary to the job page
+      # Differently templated documents that no setting was tuned on (evals/README.md, "Held-out set");
+      # gated by evals/thresholds_heldout.json. Runs even when the main set misses a threshold.
+      - name: Run held-out evals (retrieval, classification)
+        if: ${{ !cancelled() }}
+        run: >-
+          python -m evals.run --dataset heldout --suite retrieval --suite classification
+          --check-thresholds --output-dir "$RUNNER_TEMP/evals/heldout"
+
+      - name: Add the eval summaries to the job page
         if: always()
         run: |
-          if [ -f "$RUNNER_TEMP/evals/summary.md" ]; then
-            cat "$RUNNER_TEMP/evals/summary.md" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          for summary in "$RUNNER_TEMP/evals/summary.md" "$RUNNER_TEMP/evals/heldout/summary.md"; do
+            if [ -f "$summary" ]; then
+              cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
 
       - name: Upload eval results
         if: always()
