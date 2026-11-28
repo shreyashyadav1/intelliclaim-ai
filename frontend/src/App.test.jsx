@@ -1,15 +1,23 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { mockApi } from './test/mockApi';
 import { renderWithRouter } from './test/render';
 
 // Every page except the 404 page is a React.lazy chunk. React keeps a lazy page
-// once it has loaded, so each test opens a page no other test in this file opens.
+// once it has loaded, so each test that checks the loading placeholder opens a
+// page that no other test in this file opens.
+
+// A page that throws while rendering, for the error boundary around the routes.
+vi.mock('./pages/RAGSearchPage', () => ({
+  default: function RAGSearchPage() {
+    throw new Error("Cannot read properties of undefined (reading 'answer')");
+  },
+}));
 
 const HEALTHY = { 'GET /health': { data: { status: 'ok' } } };
-// The first render of a page imports its module (the dashboard's includes
-// Recharts), which can outlast findBy's 1 s default on a busy CI runner.
+// The first render of a page imports its module, which can outlast findBy's
+// 1 s default on a busy CI runner.
 const PAGE_LOAD = { timeout: 3000 };
 
 const emptyOverview = {
@@ -76,5 +84,20 @@ describe('App routes', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Claims' }, PAGE_LOAD)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Page not found' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the top bar when a page throws, and recovers on the next page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {}); // React logs the caught error
+    mockApi({ ...HEALTHY, 'GET /claims': { data: { claims: [], total: 0 } } });
+    const { user } = renderWithRouter(<App />, { route: '/rag-search' });
+
+    const alert = await screen.findByRole('alert', {}, PAGE_LOAD);
+    expect(alert).toHaveTextContent('Something went wrong on this page');
+    expect(within(alert).getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+
+    await user.click(mainNav().getByRole('link', { name: 'Claims' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Claims' }, PAGE_LOAD)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

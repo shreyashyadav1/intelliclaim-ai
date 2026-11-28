@@ -1,10 +1,12 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
+import PageErrorBoundary from './PageErrorBoundary';
 import DemoDataNote from '../Shared/DemoDataNote';
 import OfflineBanner from '../Shared/OfflineBanner';
 import './Layout.css';
 
 export default function Layout() {
+  const { pathname } = useLocation();
   return (
     <div className="layout-root">
       <a className="skip-link" href="#main-content">Skip to main content</a>
@@ -12,7 +14,9 @@ export default function Layout() {
       <Header />
       <OfflineBanner />
       <main className="layout-main" id="main-content" tabIndex={-1}>
-        <Outlet />
+        <PageErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </PageErrorBoundary>
       </main>
     </div>
   );
