@@ -2,13 +2,17 @@
 IntelliClaim AI - Claim persistence
 
 Creates or updates claims from extraction results while keeping
-claims.document_ids and documents.claim_id consistent.
+claims.document_ids and documents.claim_id consistent, and saves a
+reviewer's corrections to claim fields.
 
 claim_number carries a unique index. Extraction therefore never inserts a
 second claim with an existing number (the document is linked to that claim
 instead), and a claim whose documents contain no claim number gets a
 placeholder such as UNASSIGNED-3F9A2B7C1D, flagged with
 claim_number_is_placeholder so validation still treats it as missing.
+
+A corrected field has an entry in the claim's corrections map (see
+save_corrections).
 """
 
 import logging
@@ -16,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from models.extraction import CLAIM_FIELDS
@@ -204,3 +209,84 @@ async def detach_claim_documents(db: AsyncIOMotorDatabase, claim_id: str) -> int
         {"$set": {"claim_id": None, "updated_at": utc_now()}},
     )
     return result.modified_count
+
+
+# --- Reviewer corrections ---------------------------------------------------------
+
+
+class ClaimChangedError(Exception):
+    """A field being corrected no longer holds the value it had when the claim was read."""
+
+
+def _field_value(claim: dict[str, Any], name: str) -> Any:
+    """A claim field as validation reads it: a placeholder claim number counts as no value."""
+    if name == "claim_number" and claim.get("claim_number_is_placeholder"):
+        return None
+    return claim.get(name)
+
+
+async def save_corrections(
+    db: AsyncIOMotorDatabase, claim: dict[str, Any], values: dict[str, Any], status: str | None = None
+) -> dict[str, Any]:
+    """Apply a reviewer's field values (None clears a field) and status to `claim`, as read.
+
+    Returns the stored claim. A value equal to the stored one changes nothing. Each
+    field that does change gets a corrections.<field> entry:
+
+    - original_value: what the field held before its first correction, so the value
+      extraction stored (None when it found none); later corrections keep it.
+    - previous_value: what this correction replaced.
+    - corrected_at: when, in UTC.
+
+    Setting a field back to its original value removes the entry, so the field is an
+    extracted value again. Any changed field also marks the stored risk score stale
+    (risk_score_stale), because the score was calculated from the old values.
+    extraction_confidence is recalculated from the corrected fields.
+
+    The write only applies while the corrected fields still hold the values read in
+    `claim`, so a concurrent change is never recorded with a wrong previous_value; a
+    lost race raises ClaimChangedError. DuplicateKeyError means another claim has the
+    new claim number.
+    """
+    now = utc_now()
+    corrections = claim.get("corrections") or {}
+    sets: dict[str, Any] = {}
+    unsets: dict[str, str] = {}
+    changed: dict[str, Any] = {}
+
+    for name, value in values.items():
+        if value == claim.get(name):
+            continue
+        current = _field_value(claim, name)
+        entry = corrections.get(name)
+        original = entry.get("original_value") if entry else current
+        changed[name] = value
+        if value == original:
+            unsets[f"corrections.{name}"] = ""
+        else:
+            sets[f"corrections.{name}"] = {"original_value": original, "previous_value": current, "corrected_at": now}
+
+    if changed:
+        corrected_claim = {**claim, **changed}
+        if "claim_number" in changed:
+            corrected_claim["claim_number_is_placeholder"] = False
+            sets["claim_number_is_placeholder"] = False
+        sets.update(changed)
+        sets["extraction_confidence"] = claim_completeness(corrected_claim)
+        sets["risk_score_stale"] = True
+    if status is not None:
+        sets["status"] = status
+    if not sets:
+        return claim
+    sets["updated_at"] = now
+
+    update: dict[str, Any] = {"$set": sets}
+    if unsets:
+        update["$unset"] = unsets
+    unchanged_since_read = {"_id": claim["_id"], **{name: claim.get(name) for name in changed}}
+    stored = await db.claims.find_one_and_update(unchanged_since_read, update, return_document=ReturnDocument.AFTER)
+    if stored is None:
+        raise ClaimChangedError(claim["_id"])
+    if changed:
+        logger.info("Claim %s: reviewer corrected %s", claim["_id"], ", ".join(changed))
+    return stored

@@ -4,7 +4,9 @@ IntelliClaim AI - Extraction Schema
 The eleven claim fields the extractor may produce. Model output is validated
 against ExtractedClaimFields before anything is stored: unknown keys (for
 example _id or status) are dropped, values are coerced to the expected types,
-and anything that cannot be coerced becomes None.
+and anything that cannot be coerced becomes None. A reviewer's corrections
+(models.claim.ClaimUpdate) go through the same helpers, but a value they cannot
+read is rejected instead of dropped.
 """
 
 from datetime import date, datetime
