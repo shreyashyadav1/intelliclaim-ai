@@ -807,11 +807,11 @@ were not changed.
 The free tier's daily token limit set the slices. Run I used about 23,500
 tokens and each question about 1,700, so the slices shrank as the limit came
 closer. A first attempt at questions 103 to 114 (the command of run O) was
-stopped at 08:47 before it answered anything: Groq refused its first question
-on the daily limit ("Limit 200000, Used 199281"), and the harness would have
-retried each of the 12 questions for three and a half minutes before
-recording an error. That attempt wrote no results. Run O repeated it at
-13:13, once the limit had recovered, and logged no rate-limit refusal.
+stopped at 08:47 UTC before it answered anything: Groq refused its first
+question on the daily limit ("Limit 200000, Used 199281"), and the harness
+would have retried each of the 12 questions for three and a half minutes
+before recording an error. That attempt wrote no results. Run O repeated it
+at 13:13 UTC, once the limit had recovered, and logged no rate-limit refusal.
 
 All of them call Groq `openai/gpt-oss-120b` on the free tier with the
 production settings, as the main-set runs did: JSON mode at temperature 0 for
@@ -916,10 +916,10 @@ input / output tokens.
 
 Runs J to O asked all 114 questions, in dataset order: 108 answerable and 6
 unanswerable, with no failed requests. Questions 1 to 102 were asked between
-08:23 and 08:45, and 103 to 114 at 13:13, after the daily limit had recovered
-(above). Retrieval behaved as in run H: the 7 answerable questions whose
-source document is not in the top 5 are exactly run H's 7 misses, so the
-source document is retrieved for 0.935 of the questions in both.
+08:23 and 08:45 UTC, and 103 to 114 at 13:13 UTC, after the daily limit had
+recovered (above). Retrieval behaved as in run H: the 7 answerable questions
+whose source document is not in the top 5 are exactly run H's 7 misses, so
+the source document is retrieved for 0.935 of the questions in both.
 
 | Metric | Main set, all 228 with both fixes (11-22 and 11-23) | Held-out, all 114 (J to O) |
 |---|---|---|
