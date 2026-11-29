@@ -5,6 +5,7 @@ import Badge, { StatusBadge } from '../components/Shared/Badge';
 import Notice from '../components/Shared/Notice';
 import PageHeader from '../components/Shared/PageHeader';
 import RiskScale from '../components/Shared/RiskScale';
+import { StaleScoreTag } from '../components/Shared/RiskValue';
 import { EmptyState, ErrorState, LoadingState } from '../components/Shared/StateMessage';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { claimsApi, getErrorMessage, validationApi } from '../services/api';
@@ -74,6 +75,7 @@ function FlaggedClaimRow({ claim }) {
       <span className="flagged-row-risk">
         <span className="flagged-risk tabular" style={{ color }}>Risk: {formatScore(claim.risk_score)}</span>
         <span className="flagged-risk-band">{LEVEL_WORDS[riskLevel(claim.risk_score)]}</span>
+        {claim.risk_score_stale && <StaleScoreTag />}
       </span>
     </li>
   );

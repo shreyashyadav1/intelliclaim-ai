@@ -47,7 +47,7 @@ function ClaimsTable({ claims }) {
             <td role="cell" className="claims-cell-patient">{claim.patient_name || '—'}</td>
             <td role="cell" className="claims-cell-diagnosis" title={claim.diagnosis || undefined}>{claim.diagnosis || '—'}</td>
             <td role="cell" className="claims-col-number claims-cell-amount tabular">{formatCurrency(claim.treatment_cost)}</td>
-            <td role="cell" className="claims-cell-risk"><RiskValue score={claim.risk_score} /></td>
+            <td role="cell" className="claims-cell-risk"><RiskValue score={claim.risk_score} stale={claim.risk_score_stale} /></td>
             <td role="cell" className="claims-cell-status"><StatusBadge status={claim.status} /></td>
             <td role="cell" className="claims-col-number claims-cell-date claims-cell-muted tabular">
               {formatDate(claim.created_at, { month: 'short', day: 'numeric' })}

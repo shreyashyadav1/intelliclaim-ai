@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { mockApi } from '../test/mockApi';
 import { renderWithRouter } from '../test/render';
@@ -53,5 +53,25 @@ describe('ClaimsPage', () => {
     expect(await screen.findByText('No claims match your filters')).toBeInTheDocument();
     expect(screen.getByLabelText('Search claims')).toHaveValue('knee');
     expect(requests[0].params).toMatchObject({ search: 'knee', status: 'flagged', limit: 100 });
+  });
+
+  it('marks a risk score calculated before the fields last changed', async () => {
+    mockApi({
+      'GET /claims': {
+        data: {
+          claims: [
+            { ...claim, risk_score_stale: true },
+            { ...claim, id: 'clm-2', claim_number: 'CLM-2026-00002', risk_score_stale: false },
+          ],
+          total: 2,
+        },
+      },
+    });
+    renderWithRouter(<ClaimsPage />, { route: '/claims' });
+
+    const staleRow = (await screen.findByText('CLM-2026-00001')).closest('tr');
+    const currentRow = screen.getByText('CLM-2026-00002').closest('tr');
+    expect(within(staleRow).getByText('Outdated')).toHaveAttribute('title', expect.stringMatching(/Validate the claim/));
+    expect(within(currentRow).queryByText('Outdated')).not.toBeInTheDocument();
   });
 });
