@@ -1,0 +1,15 @@
+{
+  "_comment": "Bounds for `python -m evals.run --dataset heldout --suite retrieval --suite classification --check-thresholds` (CI). Measured in run H (evals/README.md, 2026-11-28, a1128bb). The recall bounds allow two more questions to miss the top 5 (of 108, 48 identifier) and MRR to fall by about 0.025, because near-ties differ between platforms; the classification bounds allow one more of the 30 documents to be misclassified (macro F1 0.71 is the lowest a single further error can give). These are regression floors only: changing the application to raise the held-out numbers would make this set in-sample.",
+  "retrieval": {
+    "hybrid.recall@5": {"min": 0.91},
+    "hybrid.mrr": {"min": 0.8},
+    "hybrid.answer_in_context@5_with_neighbors": {"min": 0.91},
+    "hybrid_fusion_only.recall@5": {"min": 0.87},
+    "vector.recall@5": {"min": 0.68},
+    "by_style.hybrid.identifier.recall@5": {"min": 0.85}
+  },
+  "classification": {
+    "keyword.accuracy": {"min": 0.73},
+    "keyword.macro_f1": {"min": 0.71}
+  }
+}
