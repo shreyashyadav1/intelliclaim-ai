@@ -189,7 +189,7 @@ was not used to choose anything.
 | Suite | What is measured | Main set (in-sample) | Held-out set |
 |---|---|---|---|
 | Retrieval | Source document in the top 5 (main: 216 questions; held-out: 108) | 0.653 vector, 0.907 hybrid (A), **1.000** with exact document numbers (E) | **0.935** with the default, hybrid with exact document numbers (H) |
-| RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.898 (97 of 108)** (J to O), 0.926 counted by hand; citation precision 0.980 |
+| RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.898 (97 of 108)** (J to O), 0.926 counting the 3 blood-pressure answers written in words; citation precision 0.980 |
 | Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / **0.986** after (60 PDFs) | 0.952 / 0.943 / **0.947** (I, 30 PDFs) |
 | OCR | Character error rate on 72 scanned pages | **0.0005** mean with Tesseract; text layers read exactly | not run (needs Tesseract) |
 | Classification | Keyword-rule accuracy (main: 60 documents; held-out: 30) | **1.000** | **0.767** (H) |

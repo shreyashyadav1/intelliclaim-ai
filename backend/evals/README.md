@@ -952,8 +952,8 @@ average, against 696.
   The other 3 questions with this wording and the 6 other blood-pressure
   questions came back in the "x/y mmHg" form and were matched. The matcher was
   left alone, because changing the scoring after reading this set's answers
-  would make it in-sample. Counted by hand, the accuracy is 0.926 (100 /
-  108).
+  would make it in-sample. Counting those 3 answers as correct, the accuracy
+  is 0.926 (100 / 108).
 - *A refusal with the answer in context* (1: `hq-075`, "On what date does
   Laurie Guzman's discharge letter say the admission began?"). A
   retrieval-only probe with the same index and retriever and no model calls
@@ -987,7 +987,8 @@ request in runs J and K).
   labels 0.767 of the documents correctly instead of 1.000; each figure comes
   from one deterministic run (H). Extraction reaches field F1 0.947 instead
   of 0.986 (I), and 0.898 of the answers are scored correct instead of 1.000
-  (J to O, 100 of 108 by hand); each of these comes from one run of a model
+  (J to O; 0.926 counting the 3 answers written in words); each of these
+  comes from one run of a model
   that is not deterministic.
 - The set is small: one question moves recall or answer accuracy by 0.009
   and one document moves classification accuracy by 0.033, and each layout is
