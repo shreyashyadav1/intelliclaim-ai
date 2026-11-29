@@ -24,7 +24,7 @@ export function EmptyState({ icon: Icon, title, children, action }) {
   );
 }
 
-export function ErrorState({ title = 'Something went wrong', message, onRetry }) {
+export function ErrorState({ title = 'Something went wrong', message, onRetry, retryLabel = 'Try again' }) {
   return (
     <div className="state state--error" role="alert">
       <AlertCircle size={20} className="state-icon" aria-hidden="true" />
@@ -33,7 +33,7 @@ export function ErrorState({ title = 'Something went wrong', message, onRetry })
       {onRetry && (
         <div className="state-action">
           <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
-            <RefreshCw size={14} aria-hidden="true" /> Try again
+            <RefreshCw size={14} aria-hidden="true" /> {retryLabel}
           </button>
         </div>
       )}
