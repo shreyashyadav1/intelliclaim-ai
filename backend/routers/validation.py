@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from config import settings
 from db.connection import get_database
+from models.extraction import CLAIM_FIELDS
 from security import AI_LIMIT, BULK_LIMIT, limiter
 from services.llm import LLMError
 from services.risk_levels import flagged_claims_query
@@ -40,7 +41,13 @@ async def _validate(db, claim: dict) -> dict:
             await store_usage(db.claims, claim["_id"], "validation", usage)
 
 
-async def _store_result(db, claim_id: str, result: dict) -> None:
+async def _store_result(db, claim: dict, result: dict) -> None:
+    """Store a claim's new score and flags, and clear risk_score_stale if the score is current.
+
+    The score describes the fields as validation read them, and the AI review takes
+    seconds. If a field changed in the meantime (a reviewer's correction), the score is
+    stored but stays marked stale.
+    """
     update_data = {
         "risk_score": result["risk_score"],
         "risk_flags": [f["description"] for f in result["flags"]],
@@ -48,7 +55,10 @@ async def _store_result(db, claim_id: str, result: dict) -> None:
     }
     if result["risk_level"] == "high":
         update_data["status"] = "flagged"
-    await db.claims.update_one({"_id": claim_id}, {"$set": update_data})
+    fields_as_scored = {"_id": claim["_id"], **{name: claim.get(name) for name in CLAIM_FIELDS}}
+    stored = await db.claims.update_one(fields_as_scored, {"$set": {**update_data, "risk_score_stale": False}})
+    if stored.matched_count == 0:
+        await db.claims.update_one({"_id": claim["_id"]}, {"$set": update_data})
 
 
 @router.post("/validate/{claim_id}")
@@ -64,7 +74,7 @@ async def validate_claim(request: Request, claim_id: str):
         raise HTTPException(status_code=404, detail="Claim not found")
 
     result = await _validate(db, claim)
-    await _store_result(db, claim_id, result)
+    await _store_result(db, claim, result)
 
     return {
         "claim_id": claim_id,
@@ -132,7 +142,7 @@ async def batch_validate(request: Request, payload: BatchValidateRequest):
             results.append({"claim_id": claim_id, "error": exc.detail})
             continue
 
-        await _store_result(db, claim_id, result)
+        await _store_result(db, claim, result)
         results.append({"claim_id": claim_id, **result})
         validated += 1
 

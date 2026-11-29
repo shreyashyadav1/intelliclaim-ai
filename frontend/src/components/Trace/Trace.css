@@ -425,3 +425,124 @@ button.trace-ref {
   box-shadow: none;
   border: 1px dashed var(--rule-strong);
 }
+
+/* ── Reviewer corrections ── */
+
+/*
+ * A correctable field keeps an Edit button in a column of its own, beside its
+ * label and value. Its rows stay together at the top when an open editor next
+ * to it makes the row taller.
+ */
+.field-cell[data-editable] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'label trace edit'
+    'value value edit';
+  align-content: start;
+  column-gap: var(--space-2);
+}
+
+.field-edit {
+  grid-area: edit;
+  align-self: center;
+}
+
+.field-edit .field-edit-button {
+  width: 28px;
+  height: 28px;
+  margin-right: -4px;
+}
+
+@media (pointer: coarse) {
+  .field-edit .field-edit-button {
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+  }
+}
+
+/* What the correction replaced: the value as extracted and its line in the document. */
+.field-note {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-width: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.field-note-text {
+  min-width: 0;
+}
+
+/* ── Inline field editor ── */
+.field-editor {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.field-editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.field-editor-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: var(--sheet);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: border-color var(--duration-fast) ease;
+}
+
+.field-editor-input:focus {
+  border-color: var(--ink);
+}
+
+.field-editor-input[aria-invalid='true'] {
+  border-color: var(--risk-high);
+}
+
+.field-editor-input:read-only {
+  color: var(--ink-secondary);
+}
+
+.field-editor-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--risk-high);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.field-editor-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.field-editor-hint {
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+}
+
+.field-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (pointer: coarse) {
+  .field-editor-input {
+    height: 44px;
+    font-size: 1rem;
+  }
+}

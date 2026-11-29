@@ -7,6 +7,8 @@ import { useApiQuery } from '../hooks/useApiQuery';
 import { claimsApi, getErrorMessage, validationApi } from '../services/api';
 
 const IDLE_VALIDATION = { running: false, result: null, error: null };
+// key: the field being corrected; savedKey: the field saved last.
+const IDLE_EDIT = { key: null, saving: false, error: null, savedKey: null };
 const BACK = { to: '/claims', label: 'All claims' };
 
 function ClaimDetailView({ id }) {
@@ -14,6 +16,7 @@ function ClaimDetailView({ id }) {
   const claim = useApiQuery(loadClaim);
   const [statusUpdate, setStatusUpdate] = useState({ pending: null, error: null });
   const [validation, setValidation] = useState(IDLE_VALIDATION);
+  const [fieldEdit, setFieldEdit] = useState(IDLE_EDIT);
 
   const handleUpdateStatus = async (status) => {
     setStatusUpdate({ pending: status, error: null });
@@ -25,6 +28,22 @@ function ClaimDetailView({ id }) {
       setStatusUpdate({
         pending: null,
         error: getErrorMessage(err, { 401: 'Changing a claim status is disabled on the public demo.' }),
+      });
+    }
+  };
+
+  const handleSaveField = async (key, value) => {
+    setFieldEdit({ ...IDLE_EDIT, key, saving: true });
+    try {
+      // The server records the correction and marks the risk score stale.
+      const updated = await claimsApi.update(id, { [key]: value });
+      claim.setData(updated);
+      setFieldEdit({ ...IDLE_EDIT, savedKey: key });
+    } catch (err) {
+      setFieldEdit({
+        ...IDLE_EDIT,
+        key,
+        error: getErrorMessage(err, { 401: 'Correcting claim fields is disabled on the public demo.' }),
       });
     }
   };
@@ -70,6 +89,13 @@ function ClaimDetailView({ id }) {
       validation={validation}
       onValidate={handleValidate}
       onDismissValidationError={() => setValidation(IDLE_VALIDATION)}
+      fieldEdit={{
+        ...fieldEdit,
+        disabled: fieldEdit.saving || Boolean(statusUpdate.pending) || validation.running,
+        onStart: (key) => setFieldEdit({ ...IDLE_EDIT, key }),
+        onCancel: () => setFieldEdit(IDLE_EDIT),
+        onSave: handleSaveField,
+      }}
     />
   );
 }
@@ -78,7 +104,7 @@ export default function ClaimDetailPage() {
   const { id } = useParams();
   return (
     <div id="claim-detail-page">
-      {/* Keyed so status and validation state never carry over to another claim. */}
+      {/* Keyed so status, validation and edit state never carry over to another claim. */}
       <ClaimDetailView key={id} id={id} />
     </div>
   );

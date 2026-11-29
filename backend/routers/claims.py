@@ -13,9 +13,8 @@ from pymongo.errors import DuplicateKeyError
 from db.connection import get_database
 from models.claim import ClaimUpdate
 from security import WRITE_LIMIT, limiter, require_admin_key
-from services.claim_service import detach_claim_documents
+from services.claim_service import ClaimChangedError, detach_claim_documents, save_corrections
 from services.risk_levels import RISK_LEVELS, risk_score_condition
-from utils.helpers import utc_now
 
 logger = logging.getLogger("intelliclaim.claims")
 router = APIRouter()
@@ -73,30 +72,39 @@ async def get_claim(claim_id: str):
 @router.put("/claims/{claim_id}")
 @limiter.limit(WRITE_LIMIT)
 async def update_claim(request: Request, claim_id: str, updates: ClaimUpdate):
-    """Update a claim's fields. Only fields defined on ClaimUpdate are accepted."""
+    """Set a claim's status, correct its fields, or both, and return the stored claim.
+
+    ClaimUpdate lists what is accepted and how values are coerced (422 for anything
+    else). A changed field is recorded under corrections.<field> and marks the risk
+    score stale (services.claim_service.save_corrections). 400 when nothing to update
+    was sent or the claim number belongs to another claim, 409 when a field changed
+    while the correction was being saved.
+    """
     db = get_database()
-    existing = await db.claims.find_one({"_id": claim_id}, {"_id": 1})
-    if not existing:
+    claim = await db.claims.find_one({"_id": claim_id})
+    if not claim:
         raise HTTPException(status_code=404, detail="Claim not found")
 
-    changes = updates.model_dump(mode="json", exclude_unset=True, exclude_none=True)
-    if not changes:
+    values = updates.field_values()
+    status = updates.status.value if updates.status else None
+    if not values and status is None:
         raise HTTPException(status_code=400, detail="No updatable fields were provided")
-    if "claim_number" in changes:
-        changes["claim_number_is_placeholder"] = False
-    changes["updated_at"] = utc_now()
 
     try:
-        await db.claims.update_one({"_id": claim_id}, {"$set": changes})
+        stored = await save_corrections(db, claim, values, status)
     except DuplicateKeyError:
         raise HTTPException(
             status_code=400,
-            detail=f"Claim number {changes['claim_number']} is already used by another claim",
+            detail=f"Claim number {values['claim_number']} is already used by another claim",
+        ) from None
+    except ClaimChangedError:
+        raise HTTPException(
+            status_code=409,
+            detail="This claim changed while the correction was being saved. Reload it and try again.",
         ) from None
 
-    updated = await db.claims.find_one({"_id": claim_id})
-    updated["id"] = updated.pop("_id")
-    return updated
+    stored["id"] = stored.pop("_id")
+    return stored
 
 
 @router.delete("/claims/{claim_id}", dependencies=[Depends(require_admin_key)])

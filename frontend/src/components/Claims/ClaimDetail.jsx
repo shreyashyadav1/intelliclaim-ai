@@ -68,8 +68,8 @@ function useClaimSource(claimId, documentIds) {
   return { list, documents, selectedId, setSelectedId: setChosenId, full };
 }
 
-function DecisionButtons({ claim, pendingStatus, validating, onUpdateStatus, onValidate }) {
-  const busy = Boolean(pendingStatus) || validating;
+function DecisionButtons({ claim, pendingStatus, validating, savingField, onUpdateStatus, onValidate }) {
+  const busy = Boolean(pendingStatus) || validating || savingField;
   return (
     <>
       {STATUS_ACTIONS.map(({ status, label, icon: Icon, id }) => (
@@ -108,6 +108,11 @@ function RiskSection({ claim, validation }) {
         </p>
       </div>
       <RiskScale score={claim.risk_score} label="Risk score" />
+      {claim.risk_score_stale && (
+        <Notice tone="info">
+          This score does not include the latest corrections yet. Validate the claim to update it.
+        </Notice>
+      )}
 
       {validation.result ? (
         <ValidationSummary result={validation.result} />
@@ -139,19 +144,31 @@ export default function ClaimDetail({
   validation,
   onValidate,
   onDismissValidationError,
+  fieldEdit,
 }) {
   const documentIds = useMemo(() => claim.document_ids ?? [], [claim.document_ids]);
   const source = useClaimSource(claim.id, documentIds);
   const fields = useMemo(
-    () => CLAIM_FIELDS.map((field) => ({ ...field, value: claim[field.key] })),
+    () => CLAIM_FIELDS.map((field) => ({
+      ...field,
+      value: claim[field.key],
+      correction: claim.corrections?.[field.key],
+    })),
     [claim],
+  );
+  // A corrected field is traced by the value extraction stored, so the document
+  // still shows where that value came from.
+  const tracedFields = useMemo(
+    () => fields.map((field) => (field.correction ? { ...field, value: field.correction.original_value } : field)),
+    [fields],
   );
   const text = source.full.data
     ? (source.full.data.extracted_text ?? source.full.data.extracted_text_preview ?? '')
     : null;
-  const { trace, activeKey, preview, locate, sheetRef } = useTrace(text, fields);
+  const { trace, activeKey, preview, locate, sheetRef } = useTrace(text, tracedFields);
 
-  // extraction_confidence is the share of the eleven claim fields that extraction found.
+  // extraction_confidence is the share of the eleven claim fields that have a value
+  // (found by extraction, or entered by a reviewer's correction).
   const completeness = claim.extraction_confidence;
   const description = [claim.patient_name, claim.diagnosis].filter(Boolean).join(', ');
 
@@ -182,6 +199,7 @@ export default function ClaimDetail({
             claim={claim}
             pendingStatus={pendingStatus}
             validating={validation.running}
+            savingField={Boolean(fieldEdit?.saving)}
             onUpdateStatus={onUpdateStatus}
             onValidate={onValidate}
           />
@@ -231,6 +249,7 @@ export default function ClaimDetail({
             activeKey={activeKey}
             onActivate={preview}
             onLocate={locate}
+            edit={fieldEdit}
           />
           <RiskSection claim={claim} validation={validation} />
         </div>
