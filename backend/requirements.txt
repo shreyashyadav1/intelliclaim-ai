@@ -20,7 +20,7 @@ openai==2.43.0
 # LangChain retrieves (vector or BM25 hybrid) and answers with ChatGroq/ChatOpenAI.
 # The fastembed and BM25 adapters for LangChain live in services/rag_index.py
 # (langchain-community, which had them, is no longer maintained).
-fastembed==0.8.1
+fastembed==0.9.1
 chromadb==1.5.9
 llama-index-core==0.14.25
 llama-index-vector-stores-chroma==0.5.5
@@ -41,7 +41,7 @@ opentelemetry-api==1.45.0
 opentelemetry-sdk==1.45.0
 opentelemetry-exporter-otlp-proto-grpc==1.45.0
 
-# OCR
+# OCR. Pillow 13 needs fastembed 0.9 or later (fastembed 0.8.1 requires pillow<13).
 PyMuPDF==1.27.2.3
 pytesseract==0.3.13
-Pillow==12.2.0
+Pillow==13.0.0

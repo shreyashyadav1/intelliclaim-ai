@@ -308,7 +308,7 @@ JSON-mode replies that failed validation (HTTP 400) and were never retried, so v
 | Backend | Python 3.13, FastAPI, Pydantic 2 and pydantic-settings, Motor (async MongoDB), slowapi |
 | Agents and tracing | MCP Python SDK (`mcp` 2.3, stdio and streamable HTTP), OpenTelemetry SDK 1.45 with the OTLP gRPC exporter |
 | LLMs | Groq (`openai/gpt-oss-120b` by default), OpenAI (`gpt-4o`, optional) |
-| RAG | LlamaIndex (ingestion), LangChain (LCEL chain, ChatGroq, ChatOpenAI, EnsembleRetriever), ChromaDB 1.5, fastembed 0.8.1 with BAAI/bge-small-en-v1.5, rank-bm25 |
+| RAG | LlamaIndex (ingestion), LangChain (LCEL chain, ChatGroq, ChatOpenAI, EnsembleRetriever), ChromaDB 1.5, fastembed 0.9.1 with BAAI/bge-small-en-v1.5, rank-bm25 |
 | OCR | PyMuPDF (text layer), Tesseract via pytesseract, Pillow |
 | Data | MongoDB 7 (Atlas in production), local disk for uploads and the Chroma index |
 | Quality | pytest, pytest-asyncio, pytest-cov, ruff; Vitest, Testing Library, ESLint; GitHub Actions |
