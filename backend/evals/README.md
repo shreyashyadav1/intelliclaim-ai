@@ -595,9 +595,9 @@ Caveats: the same as for questions 1-120 above. This is an in-sample result
 on synthetic documents with exactly spelled identifiers, one run per
 question, and only 12 unanswerable questions (11 scored). It shows that the
 two retrieval fixes close every gap this dataset exposed; it does not show
-the same accuracy on real documents. On the held-out set, 0.897 of the
-answerable questions asked are scored correct (runs J to N, [RAG answers on
-the held-out set](#rag-answers-on-the-held-out-set)).
+the same accuracy on real documents. On the held-out set, 0.898 of the 108
+answerable questions are scored correct (runs J to O, [RAG answers on the
+held-out set](#rag-answers-on-the-held-out-set)).
 
 The rest, with a key:
 
@@ -792,7 +792,7 @@ keyword ("examination"). The policy vocabulary added in `fcb47d1` carries
 over: every policy document scores 3 to 7 policy keywords. The keyword lists
 were not changed.
 
-### Runs I to N
+### Runs I to O
 
 | Run | Command (from `backend/`) | Date (UTC) | Commit | Platform |
 |---|---|---|---|---|
@@ -802,21 +802,23 @@ were not changed.
 | L | `python -m evals.run --dataset heldout --suite rag-answer --offset 80 --limit 10 --output-dir evals/results/20261129-heldout-rag-answer-081-090` | 2026-11-29 08:40 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
 | M | `python -m evals.run --dataset heldout --suite rag-answer --offset 90 --limit 10 --output-dir evals/results/20261129-heldout-rag-answer-091-100` | 2026-11-29 08:42 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
 | N | `python -m evals.run --dataset heldout --suite rag-answer --offset 100 --limit 2 --output-dir evals/results/20261129-heldout-rag-answer-101-102` | 2026-11-29 08:44 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| O | `python -m evals.run --dataset heldout --suite rag-answer --offset 102 --output-dir evals/results/20261129-heldout-rag-answer-103-114` | 2026-11-29 13:13 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
 
 The free tier's daily token limit set the slices. Run I used about 23,500
 tokens and each question about 1,700, so the slices shrank as the limit came
-closer. A sixth rag-answer slice (`--offset 102`, questions 103 to 114) was
+closer. A first attempt at questions 103 to 114 (the command of run O) was
 stopped at 08:47 before it answered anything: Groq refused its first question
 on the daily limit ("Limit 200000, Used 199281"), and the harness would have
 retried each of the 12 questions for three and a half minutes before
-recording an error. That slice wrote no results.
+recording an error. That attempt wrote no results. Run O repeated it at
+13:13, once the limit had recovered, and logged no rate-limit refusal.
 
 All of them call Groq `openai/gpt-oss-120b` on the free tier with the
 production settings, as the main-set runs did: JSON mode at temperature 0 for
 extraction, hybrid retrieval with the top 5 chunks of 384 tokens for answers,
 and the default `GROQ_REASONING_EFFORT` (`low`). `c5d8352` is the `master`
 commit that contains the held-out set, and no code was changed for these
-runs. Runs I and J ran on a clean tree. K to N record uncommitted changes
+runs. Runs I, J and O ran on a clean tree. K to N record uncommitted changes
 because this README was being edited while they ran; it was the only changed
 file, and no suite reads it. Since the main-set LLM runs, the extraction path
 has gained the retry of JSON-validation failures (`56b6e21`, not triggered in
@@ -912,37 +914,36 @@ input / output tokens.
 
 ### RAG answers on the held-out set
 
-Runs J to N asked questions 1 to 102 of the 114, in dataset order: 97
-answerable and 5 unanswerable, with no failed requests. Questions 103 to 114
-(11 answerable, 1 unanswerable) were not asked because of the daily limit
-(above). The question order is shuffled, so the 97 cover all eight layouts.
-Retrieval behaved as in run H: the answerable questions whose source
-document is not in the top 5 are exactly run H's misses among the questions
-asked (6 of its 7; the seventh, `hq-111`, was not asked).
+Runs J to O asked all 114 questions, in dataset order: 108 answerable and 6
+unanswerable, with no failed requests. Questions 1 to 102 were asked between
+08:23 and 08:45, and 103 to 114 at 13:13, after the daily limit had recovered
+(above). Retrieval behaved as in run H: the 7 answerable questions whose
+source document is not in the top 5 are exactly run H's 7 misses, so the
+source document is retrieved for 0.935 of the questions in both.
 
-| Metric | Main set, all 228 with both fixes (11-22 and 11-23) | Held-out, questions 1-102 (J to N) |
+| Metric | Main set, all 228 with both fixes (11-22 and 11-23) | Held-out, all 114 (J to O) |
 |---|---|---|
-| Answer accuracy | 1.000 (216 / 216) | **0.897 (87 / 97)** |
-| Answer accuracy when the source document was retrieved | 1.000 | 0.956 (87 / 91) |
-| Source document retrieved (top 5) | 1.000 (216 / 216) | 0.938 (91 / 97) |
-| Answers that cite a source document | 1.000 | 0.918 (89 / 97) |
-| Citation precision | 1.000 | 0.978 |
-| Unanswerable questions answered with the refusal, citing nothing | 11 / 11 | 5 / 5 |
-| Tokens and cost per question | 1,326 + 59 and 1,312 + 60, $0.00023 | 1,650 + 66, $0.00029 |
+| Answer accuracy | 1.000 (216 / 216) | **0.898 (97 / 108)** |
+| Answer accuracy when the source document was retrieved | 1.000 | 0.960 (97 / 101) |
+| Source document retrieved (top 5) | 1.000 (216 / 216) | 0.935 (101 / 108) |
+| Answers that cite a source document | 1.000 | 0.917 (99 / 108) |
+| Citation precision | 1.000 | 0.980 |
+| Unanswerable questions answered with the refusal, citing nothing | 11 / 11 | 6 / 6 |
+| Tokens and cost per question | 1,326 + 59 and 1,312 + 60, $0.00023 | 1,652 + 66, $0.00029 |
 
-By question style: identifier 0.902 (37 / 41), descriptive 0.909 (30 / 33)
-and paraphrase 0.870 (20 / 23), against 1.000 for each on the main set. The
+By question style: identifier 0.896 (43 / 48), descriptive 0.917 (33 / 36)
+and paraphrase 0.875 (21 / 24), against 1.000 for each on the main set. The
 prompts are longer because the held-out pages are longer: 964 characters on
 average, against 696.
 
-**The misses** (10, from the per-question rows):
+**The misses** (11, from the per-question rows):
 
-- *Source document not retrieved* (6: `hq-012`, `hq-015`, `hq-022`,
-  `hq-025`, `hq-043`, `hq-101`). Every answer is the refusal, citing nothing;
-  none gives a wrong value. These are run H's retrieval misses: three SOAP-note
-  visit numbers and a member ID, none with a separator, and two descriptive
-  questions that name only the patient (see [Retrieval on the held-out
-  set](#retrieval-on-the-held-out-set)).
+- *Source document not retrieved* (7: `hq-012`, `hq-015`, `hq-022`,
+  `hq-025`, `hq-043`, `hq-101`, `hq-111`). Every answer is the refusal,
+  citing nothing; none gives a wrong value. These are run H's retrieval
+  misses: three SOAP-note visit numbers and two member IDs, none with a
+  separator, and two descriptive questions that name only the patient (see
+  [Retrieval on the held-out set](#retrieval-on-the-held-out-set)).
 - *Correct answers that the matcher does not accept* (3: `hq-007`, `hq-019`,
   `hq-073`). All three ask "What were ...'s systolic and diastolic readings
   at the appointment?", and each answer gives the right reading in words, for
@@ -951,7 +952,8 @@ average, against 696.
   The other 3 questions with this wording and the 6 other blood-pressure
   questions came back in the "x/y mmHg" form and were matched. The matcher was
   left alone, because changing the scoring after reading this set's answers
-  would make it in-sample. Counted by hand, the accuracy is 0.928 (90 / 97).
+  would make it in-sample. Counted by hand, the accuracy is 0.926 (100 /
+  108).
 - *A refusal with the answer in context* (1: `hq-075`, "On what date does
   Laurie Guzman's discharge letter say the admission began?"). A
   retrieval-only probe with the same index and retriever and no model calls
@@ -959,7 +961,7 @@ average, against 696.
   on April 28, 2026". The billing letter for the same stay ranks second. This
   is the only wrong answer where the source was in context.
 
-Citation precision is 0.978 because 3 correct answers to discharge-letter
+Citation precision is 0.980 because 3 correct answers to discharge-letter
 questions cite an invoice for the same stay, which prints the same dates:
 `hq-024` cites only the billing letter, and `hq-029` and `hq-071` cite the
 letter and an invoice. So every problem that comes from the model rather than
@@ -968,14 +970,15 @@ above and these 3 citations.
 
 Compared with the main set's first pass (11-05 and 11-07, before the fixes),
 where all 26 misses were refusals caused by retrieval, the held-out misses
-come from retrieval (6), the matcher (3) and the model (1). None of the 10
+come from retrieval (7), the matcher (3) and the model (1). None of the 11
 misses states a wrong value.
 
 Caveats: one run per question at temperature 0.1 on synthetic documents;
-102 of the 114 questions, and only 5 unanswerable ones; latency is not
-reported, as on the main set, because the timed call includes the Groq SDK's
-waits on the per-minute token limit, which set the pace (a median of about
-12.5 s per request in runs J and K).
+only 6 unanswerable questions; questions 103 to 114 ran four and a half hours
+after the rest, with the same commit and settings; latency is not reported,
+as on the main set, because the timed call includes the Groq SDK's waits on
+the per-minute token limit, which set the pace (a median of about 12.5 s per
+request in runs J and K).
 
 ### What the held-out numbers mean
 
@@ -983,12 +986,12 @@ waits on the per-minute token limit, which set the pace (a median of about
   for 0.935 of the questions instead of 1.000, and the keyword classifier
   labels 0.767 of the documents correctly instead of 1.000; each figure comes
   from one deterministic run (H). Extraction reaches field F1 0.947 instead
-  of 0.986 (I), and 0.897 of the answers asked are scored correct instead of
-  1.000 (J to N, 90 of 97 by hand); each of these comes from one run of a
-  model that is not deterministic.
-- The set is small: one question moves recall by 0.009, one document moves
-  accuracy by 0.033 and one answer moves answer accuracy by 0.010, and each
-  layout is a single template, so all three SOAP notes fail for one reason.
+  of 0.986 (I), and 0.898 of the answers are scored correct instead of 1.000
+  (J to O, 100 of 108 by hand); each of these comes from one run of a model
+  that is not deterministic.
+- The set is small: one question moves recall or answer accuracy by 0.009
+  and one document moves classification accuracy by 0.033, and each layout is
+  a single template, so all three SOAP notes fail for one reason.
 - It is still synthetic and cleanly laid out, and every question still names
   a patient or a document number.
 - Do not tune on it. A change made in response to these misses (another
@@ -997,8 +1000,7 @@ waits on the per-minute token limit, which set the pace (a median of about
   needs a new held-out set to be measured; on this one its result would be
   in-sample.
 - Not run on it: the OCR suite and the scanned variants for extraction (this
-  machine has no Tesseract), and rag-answer questions 103 to 114 (the free
-  tier's daily token limit).
+  machine has no Tesseract).
 
 ## Thresholds and CI
 

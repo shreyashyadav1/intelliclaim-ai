@@ -189,7 +189,7 @@ was not used to choose anything.
 | Suite | What is measured | Main set (in-sample) | Held-out set |
 |---|---|---|---|
 | Retrieval | Source document in the top 5 (main: 216 questions; held-out: 108) | 0.653 vector, 0.907 hybrid (A), **1.000** with exact document numbers (E) | **0.935** with the default, hybrid with exact document numbers (H) |
-| RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.897 (87 of 97)** on the first 102 of 114 questions (J to N), 0.928 counted by hand; citation precision 0.978 |
+| RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.898 (97 of 108)** (J to O), 0.926 counted by hand; citation precision 0.980 |
 | Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / **0.986** after (60 PDFs) | 0.952 / 0.943 / **0.947** (I, 30 PDFs) |
 | OCR | Character error rate on 72 scanned pages | **0.0005** mean with Tesseract; text layers read exactly | not run (needs Tesseract) |
 | Classification | Keyword-rule accuracy (main: 60 documents; held-out: 30) | **1.000** | **0.767** (H) |
@@ -207,7 +207,7 @@ was not used to choose anything.
 | RAG answers | 228 questions in two slices, before and after the retrieval fixes | 2026-11-05 and 11-07; 2026-11-22 and 11-23 | `9724486`, `3082ef1`; `200009b`, `33b2bd0` | Groq free tier |
 | H | retrieval and classification on the held-out set | 2026-11-28 | `a1128bb` | macOS arm64, Python 3.13 |
 | I | extraction on the held-out set, 30 text-layer PDFs | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
-| J to N | RAG answers on the held-out set, questions 1-102 of 114 in five slices | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
+| J to O | RAG answers on the held-out set, all 114 questions in six slices | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
 
 Reproduce from `backend/` with the development requirements installed:
 
@@ -469,7 +469,7 @@ service, and an offline-evals job that runs the offline suites on the main set a
   suite ran once on Groq's free tier, extraction from scanned PDFs has not been measured, and the LLM review's weight
   in the risk score is uncalibrated. On 30 held-out documents written from different templates, hybrid recall@5 is
   0.935 and keyword classification accuracy 0.767 (run H, 2026-11-28), extraction field F1 0.947 (run I, 2026-11-29)
-  and answer accuracy 0.897 on the first 102 of its 114 questions (runs J to N, 2026-11-29): see
+  and answer accuracy 0.898 on its 108 answerable questions (runs J to O, 2026-11-29): see
   [Held-out set](backend/evals/README.md#held-out-set).
 - **Rule gaps** found by the risk evaluation: fuzzy name matching for duplicates, cost outliers relative to the usual
   price of a procedure, and service dates after discharge. The LLM review covers some of them at the cost of more
