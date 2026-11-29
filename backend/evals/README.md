@@ -958,10 +958,11 @@ average, against 696.
   is the only wrong answer where the source was in context.
 
 Citation precision is 0.978 because 3 correct answers to discharge-letter
-questions cite an invoice for the same stay that gives the same date or
-length: `hq-024` cites only the billing letter, and `hq-029` and `hq-071`
-cite the letter and an invoice. So the discharge letters account for every
-answer-side problem: the refusal above and these 3 citations.
+questions cite an invoice for the same stay, which prints the same dates:
+`hq-024` cites only the billing letter, and `hq-029` and `hq-071` cite the
+letter and an invoice. So every problem that comes from the model rather than
+from retrieval or the matcher is on a discharge-letter question: the refusal
+above and these 3 citations.
 
 Compared with the main set's first pass (11-05 and 11-07, before the fixes),
 where all 26 misses were refusals caused by retrieval, the held-out misses
