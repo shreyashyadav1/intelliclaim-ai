@@ -181,16 +181,19 @@ labelled dataset: 60 fictional documents (24 invoices, 12 outpatient medical rep
 anomalies) against a 60-claim history. The generator is committed and seeded; the PDFs (29 MB with scanned variants)
 are rendered on demand. Full method, per-style tables and caveats: [backend/evals/README.md](backend/evals/README.md).
 
-Headline results (each comes from a dated run in the table below):
+Headline results (each comes from a dated run in the table below). The main set is in-sample: the keyword lists, the
+extraction prompt fix, both retrieval fixes and the risk threshold were chosen after looking at its results. The
+[held-out set](backend/evals/README.md#held-out-set), 30 documents and 114 questions written from different templates,
+was not used to choose anything.
 
-| Suite | What is measured | Result |
-|---|---|---|
-| Retrieval | Source document in the top 5, 216 questions | 0.653 vector, 0.907 hybrid (A), **1.000** with exact document numbers (E) |
-| RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 |
-| Extraction | Field precision / recall / F1 on 60 text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / **0.986** after |
-| OCR | Character error rate on 72 scanned pages | **0.0005** mean with Tesseract; text layers read exactly |
-| Classification | Accuracy on 60 documents | **1.000** (keyword rules, in-sample) |
-| Risk | PR-AUC over 206 claims, 86 with anomalies | **0.805** rules only, **0.883** with the LLM review (F) |
+| Suite | What is measured | Main set (in-sample) | Held-out set |
+|---|---|---|---|
+| Retrieval | Source document in the top 5 (main: 216 questions; held-out: 108) | 0.653 vector, 0.907 hybrid (A), **1.000** with exact document numbers (E) | **0.935** with the default, hybrid with exact document numbers (H) |
+| RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.898 (97 of 108)** (J to O), 0.926 counting the 3 blood-pressure answers written in words; citation precision 0.980 |
+| Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / **0.986** after (60 PDFs) | 0.952 / 0.943 / **0.947** (I, 30 PDFs) |
+| OCR | Character error rate on 72 scanned pages | **0.0005** mean with Tesseract; text layers read exactly | not run (needs Tesseract) |
+| Classification | Keyword-rule accuracy (main: 60 documents; held-out: 30) | **1.000** | **0.767** (H) |
+| Risk | PR-AUC over 206 claims, 86 with anomalies | **0.805** rules only, **0.883** with the LLM review (F) | not measured (the held-out set has no claims) |
 
 | Run | Suites | Date (UTC) | Commit | Platform |
 |---|---|---|---|---|
@@ -202,11 +205,15 @@ Headline results (each comes from a dated run in the table below):
 | F | risk with the LLM review, in three slices | 2026-11-12 | `938ba6c`, `56b6e21` | macOS arm64, Groq free tier |
 | Extraction | 60 text-layer PDFs, before and after the prompt fix | 2026-11-02, 2026-11-03 | `67727d9`, `98533fc` | Groq free tier |
 | RAG answers | 228 questions in two slices, before and after the retrieval fixes | 2026-11-05 and 11-07; 2026-11-22 and 11-23 | `9724486`, `3082ef1`; `200009b`, `33b2bd0` | Groq free tier |
+| H | retrieval and classification on the held-out set | 2026-11-28 | `a1128bb` | macOS arm64, Python 3.13 |
+| I | extraction on the held-out set, 30 text-layer PDFs | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
+| J to O | RAG answers on the held-out set, all 114 questions in six slices | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
 
 Reproduce from `backend/` with the development requirements installed:
 
 ```bash
 python -m evals.run --suite offline --check-thresholds   # retrieval, OCR, classification and risk, as CI runs them
+python -m evals.run --dataset heldout --suite retrieval --suite classification --check-thresholds   # held-out, as CI runs it
 python -m evals.run --suite extraction                   # needs GROQ_API_KEY
 python -m evals.run --suite rag-answer --limit 120       # needs GROQ_API_KEY; --offset 120 runs the rest
 python -m evals.run --suite risk --llm                   # rules plus the LLM review, needs GROQ_API_KEY
@@ -431,15 +438,17 @@ average risk score; `/risk-distribution` is available to clients but not charted
 |---|---|---|
 | Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 605 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
 | Backend lint | `ruff check .` | clean |
-| Offline evals | `python -m evals.run --suite offline --check-thresholds` | all thresholds met |
+| Offline evals | `python -m evals.run --suite offline --check-thresholds`, then `python -m evals.run --dataset heldout --suite retrieval --suite classification --check-thresholds` | all thresholds met, main set and held-out |
 | Frontend | `cd frontend && npm run lint && npm test && npm run build` | lint clean, 91 tests pass, build succeeds |
 
 Tests never call a real AI provider: provider clients are replaced by fakes, and a guard fails any test that tries to
 build a real one. The MCP tools are tested through an in-process MCP client, and tracing with an in-memory span
 exporter. Frontend tests mock the HTTP layer. GitHub Actions runs two workflows on pull requests and on pushes
 to `master` that touch their part of the repository: **Backend CI** (ruff, pytest with coverage against a MongoDB
-service, and an offline-evals job that fails when a metric drops below `backend/evals/thresholds.json`) and
-**Frontend CI** (lint, tests, build).
+service, and an offline-evals job that runs the offline suites on the main set against
+`backend/evals/thresholds.json`, then retrieval and classification on the held-out set against
+`backend/evals/thresholds_heldout.json`, and fails when a metric is out of either file's bounds) and **Frontend CI**
+(lint, tests, build).
 
 ## Limitations and next steps
 
@@ -458,8 +467,9 @@ service, and an offline-evals job that fails when a metric drops below `backend/
   patient or document number, and the classifier keywords, the flag threshold, the extraction prompt and both
   retrieval fixes were tuned on the same sets, so the 1.000 figures describe this dataset, not real uploads. Each LLM
   suite ran once on Groq's free tier, extraction from scanned PDFs has not been measured, and the LLM review's weight
-  in the risk score is uncalibrated. On 30 held-out documents written from different templates (run H, 2026-11-28),
-  hybrid recall@5 is 0.935 and keyword classification accuracy 0.767: see
+  in the risk score is uncalibrated. On 30 held-out documents written from different templates, hybrid recall@5 is
+  0.935 and keyword classification accuracy 0.767 (run H, 2026-11-28), extraction field F1 0.947 (run I, 2026-11-29)
+  and answer accuracy 0.898 on its 108 answerable questions (runs J to O, 2026-11-29): see
   [Held-out set](backend/evals/README.md#held-out-set).
 - **Rule gaps** found by the risk evaluation: fuzzy name matching for duplicates, cost outliers relative to the usual
   price of a procedure, and service dates after discharge. The LLM review covers some of them at the cost of more

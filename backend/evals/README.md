@@ -463,7 +463,9 @@ second run's p95. Cost uses $0.15 / $0.60 per million input/output tokens
 Caveats: the prompt change was written after looking at the failures on this
 dataset, so the second run is not an independent test of it; each figure is a
 single run on 60 synthetic documents; the machine was under heavy load, so the
-latencies are only indicative.
+latencies are only indicative. On the held-out set, the prompt from
+`98533fc` reaches micro F1 0.947 (run I, [Extraction on the held-out
+set](#extraction-on-the-held-out-set)).
 
 ### RAG answers
 
@@ -593,7 +595,9 @@ Caveats: the same as for questions 1-120 above. This is an in-sample result
 on synthetic documents with exactly spelled identifiers, one run per
 question, and only 12 unanswerable questions (11 scored). It shows that the
 two retrieval fixes close every gap this dataset exposed; it does not show
-the same accuracy on real documents.
+the same accuracy on real documents. On the held-out set, 0.898 of the 108
+answerable questions are scored correct (runs J to O, [RAG answers on the
+held-out set](#rag-answers-on-the-held-out-set)).
 
 The rest, with a key:
 
@@ -788,23 +792,216 @@ keyword ("examination"). The policy vocabulary added in `fcb47d1` carries
 over: every policy document scores 3 to 7 policy keywords. The keyword lists
 were not changed.
 
+### Runs I to O
+
+| Run | Command (from `backend/`) | Date (UTC) | Commit | Platform |
+|---|---|---|---|---|
+| I | `python -m evals.run --dataset heldout --suite extraction --output-dir evals/results/20261129-heldout-extraction` | 2026-11-29 08:21 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| J | `python -m evals.run --dataset heldout --suite rag-answer --limit 40 --output-dir evals/results/20261129-heldout-rag-answer-001-040` | 2026-11-29 08:23 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| K | `python -m evals.run --dataset heldout --suite rag-answer --offset 40 --limit 40 --output-dir evals/results/20261129-heldout-rag-answer-041-080` | 2026-11-29 08:32 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| L | `python -m evals.run --dataset heldout --suite rag-answer --offset 80 --limit 10 --output-dir evals/results/20261129-heldout-rag-answer-081-090` | 2026-11-29 08:40 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| M | `python -m evals.run --dataset heldout --suite rag-answer --offset 90 --limit 10 --output-dir evals/results/20261129-heldout-rag-answer-091-100` | 2026-11-29 08:42 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| N | `python -m evals.run --dataset heldout --suite rag-answer --offset 100 --limit 2 --output-dir evals/results/20261129-heldout-rag-answer-101-102` | 2026-11-29 08:44 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+| O | `python -m evals.run --dataset heldout --suite rag-answer --offset 102 --output-dir evals/results/20261129-heldout-rag-answer-103-114` | 2026-11-29 13:13 | `c5d8352` | macOS 27.2.1 arm64, Python 3.13.14 |
+
+The free tier's daily token limit set the slices. Run I used about 23,500
+tokens and each question about 1,700, so the slices shrank as the limit came
+closer. A first attempt at questions 103 to 114 (the command of run O) was
+stopped at 08:47 UTC before it answered anything: Groq refused its first
+question on the daily limit ("Limit 200000, Used 199281"), and the harness
+would have retried each of the 12 questions for three and a half minutes
+before recording an error. That attempt wrote no results. Run O repeated it
+at 13:13 UTC, once the limit had recovered, and logged no rate-limit refusal.
+
+All of them call Groq `openai/gpt-oss-120b` on the free tier with the
+production settings, as the main-set runs did: JSON mode at temperature 0 for
+extraction, hybrid retrieval with the top 5 chunks of 384 tokens for answers,
+and the default `GROQ_REASONING_EFFORT` (`low`). `c5d8352` is the `master`
+commit that contains the held-out set, and no code was changed for these
+runs. Runs I, J and O ran on a clean tree. K to N record uncommitted changes
+because this README was being edited while they ran; it was the only changed
+file, and no suite reads it. Since the main-set LLM runs, the extraction path
+has gained the retry of JSON-validation failures (`56b6e21`, not triggered in
+run I) and request tracing (`7313eb2`); the answer path only the tracing. The
+rag-answer runs read the embedding model from a local copy of the same files
+(`FASTEMBED_CACHE_PATH`). As for every run, the result files are gitignored.
+
+### Extraction on the held-out set
+
+Run I covers the 30 text-layer PDFs. The scanned variants were skipped, as in
+the main-set runs, because Tesseract is not installed here. As in the Groq
+deployment, the model is told the keyword classifier's document class, so the
+7 documents that classifier gets wrong on this set (above) went out with the
+wrong class.
+
+| Metric | Main set, 60 documents (`98533fc`, 2026-11-03) | Held-out, 30 documents (I) |
+|---|---|---|
+| Micro precision / recall / F1 | 1.000 / 0.973 / 0.986 | 0.952 / 0.943 / **0.947** |
+| All 11 fields exact | 0.900 | 0.200 (6 / 30) |
+| All 11 fields right with the lenient comparison | not recorded | 0.633 (19 / 30) |
+| Failed requests | 1 | 0 |
+| Latency p50 / p95 | 821 ms / 21.4 s | 880 ms / 5.5 s |
+| Cost per document | $0.00019 | $0.00022 (549 prompt + 235 completion tokens) |
+
+Fields with precision or recall below 1.000 on the held-out set. The other
+six (claim number, patient name, treatment cost, hospital name, and the
+admission and discharge dates) have both at 1.000; their exact match is 1.000
+too, except for patient name (0.733) and hospital name (0.900), where the
+differences are formatting (below).
+
+| Field | Precision | Recall | Exact match | Errors |
+|---|---|---|---|---|
+| `policy_number` | 0.962 | 0.833 | 0.833 | 4 missing, 1 wrong |
+| `diagnosis` | 1.000 | 0.833 | 0.367 | 4 missing |
+| `hospital_address` | 1.000 | 0.917 | 0.933 | 2 missing |
+| `provider_id` | 0.667 | 1.000 | 0.800 | 6 extra |
+| `date_of_service` | 0.850 | 0.944 | 0.867 | 3 extra, 1 missing |
+
+**The misses** (10 wrong or extra values and 12 missed ones, on 11 of the 30
+documents; from run I's per-document rows):
+
+- *A member ID filed as `provider_id`* (the 6 extra values and 4 of the 5
+  policy-number errors). No held-out document prints "policy number": the
+  plan's number is a "member ID", "member" or "ID", where every main-set
+  document prints "Policy number:". On 5 of the 6 billing letters and 1 of
+  the 3 plan letters the model put the member ID into `provider_id`. Two of
+  those letters also have it in `policy_number`; two billing letters and the
+  plan letter leave `policy_number` empty, and one billing letter (`ho-026`)
+  fills it with the hospital's own reference, `HB/2026/86048`. The fifth
+  error is an itemized statement (`ho-030`) that leaves it empty. Possibly
+  related, but not tested, because testing it means changing the prompt: the
+  Groq request names the eleven keys without describing them. The
+  descriptions (`provider_id`: "Healthcare provider NPI or ID") are only in
+  the OpenAI tool definition in `services/extraction_service.py`.
+- *A diagnosis inside a sentence* (4 missing). The billing letter gives it
+  only in prose ("... treated you for cerebral infarction, unspecified
+  (I63.9)"), and 4 of the 6 came back without one. The consultation and
+  discharge letters also give it in prose, and all 6 of theirs were found.
+- *The letter's date as the date of service* (3 extra). All 3 discharge
+  letters came back with `date_of_service` set to the date at the top of the
+  letter, for example 2026-04-11 for a stay from April 1 to 8. The ground
+  truth has no date of service for a discharge summary in either set, and the
+  discharge records came back without one. The keyword classifier labels these
+  letters `medical_report`, and the model is told so; whether that is the
+  cause is not tested.
+- *Itemized statements* (2 addresses, 1 date of service, 1 policy number).
+  Both statements from Moonrake Point Hospital came back without the address
+  that their header prints after "Patient Financial Services |"; the other
+  four statements print theirs the same way, and all four were found. One of
+  the two (`ho-030`) also lost the member ID and the date of service, which
+  the ground truth gives as the first service date (2026-07-12); the statement
+  prints a date on each charge line and the stay as 7/12/2026 to 7/17/2026.
+
+The strict comparison also counts formatting, and the model mostly copies the
+printed form: the patient comes back as "MORROW, LISA" from 8 of the 9
+documents that print the name that way (the itemized statements and discharge
+records), the diagnosis code-first ("I50.9 Heart failure, unspecified") or
+without its code on 15 documents, and the SOAP notes' hospital name with its
+"- Primary Care Clinic" suffix (3). The lenient comparison accepts all of
+these, which is why all-11-exact falls to 0.200 while recall is 0.943.
+
+What carries over: no request failed, and all 6 policy documents came back
+with fields, so the policy-document fix (`98533fc`) holds on two new layouts.
+Every claim number, total, patient name, hospital name and admission and
+discharge date matches with the lenient comparison, including totals that
+appear only in a sentence.
+
+Caveats: one run on 30 synthetic documents with 210 expected values, so one
+value moves recall by about 0.005; the latencies are indicative only (the
+machine was shared with other jobs, and the timed call includes the Groq
+SDK's own wait after a rate-limit reply); cost uses $0.15 / $0.60 per million
+input / output tokens.
+
+### RAG answers on the held-out set
+
+Runs J to O asked all 114 questions, in dataset order: 108 answerable and 6
+unanswerable, with no failed requests. Questions 1 to 102 were asked between
+08:23 and 08:45 UTC, and 103 to 114 at 13:13 UTC, after the daily limit had
+recovered (above). Retrieval behaved as in run H: the 7 answerable questions
+whose source document is not in the top 5 are exactly run H's 7 misses, so
+the source document is retrieved for 0.935 of the questions in both.
+
+| Metric | Main set, all 228 with both fixes (11-22 and 11-23) | Held-out, all 114 (J to O) |
+|---|---|---|
+| Answer accuracy | 1.000 (216 / 216) | **0.898 (97 / 108)** |
+| Answer accuracy when the source document was retrieved | 1.000 | 0.960 (97 / 101) |
+| Source document retrieved (top 5) | 1.000 (216 / 216) | 0.935 (101 / 108) |
+| Answers that cite a source document | 1.000 | 0.917 (99 / 108) |
+| Citation precision | 1.000 | 0.980 |
+| Unanswerable questions answered with the refusal, citing nothing | 11 / 11 | 6 / 6 |
+| Tokens and cost per question | 1,326 + 59 and 1,312 + 60, $0.00023 | 1,652 + 66, $0.00029 |
+
+By question style: identifier 0.896 (43 / 48), descriptive 0.917 (33 / 36)
+and paraphrase 0.875 (21 / 24), against 1.000 for each on the main set. The
+prompts are longer because the held-out pages are longer: 964 characters on
+average, against 696.
+
+**The misses** (11, from the per-question rows):
+
+- *Source document not retrieved* (7: `hq-012`, `hq-015`, `hq-022`,
+  `hq-025`, `hq-043`, `hq-101`, `hq-111`). Every answer is the refusal,
+  citing nothing; none gives a wrong value. These are run H's retrieval
+  misses: three SOAP-note visit numbers and two member IDs, none with a
+  separator, and two descriptive questions that name only the patient (see
+  [Retrieval on the held-out set](#retrieval-on-the-held-out-set)).
+- *Correct answers that the matcher does not accept* (3: `hq-007`, `hq-019`,
+  `hq-073`). All three ask "What were ...'s systolic and diastolic readings
+  at the appointment?", and each answer gives the right reading in words, for
+  example "133 mm Hg systolic over 91 mm Hg diastolic" for 133/91 mmHg. A text
+  answer is matched by finding the expected text in it, here "133/91 mmHg".
+  The other 3 questions with this wording and the 6 other blood-pressure
+  questions came back in the "x/y mmHg" form and were matched. The matcher was
+  left alone, because changing the scoring after reading this set's answers
+  would make it in-sample. Counting those 3 answers as correct, the accuracy
+  is 0.926 (100 / 108).
+- *A refusal with the answer in context* (1: `hq-075`, "On what date does
+  Laurie Guzman's discharge letter say the admission began?"). A
+  retrieval-only probe with the same index and retriever and no model calls
+  ranks the discharge letter first, and its text says "admitted under my care
+  on April 28, 2026". The billing letter for the same stay ranks second. This
+  is the only wrong answer where the source was in context.
+
+Citation precision is 0.980 because 3 correct answers to discharge-letter
+questions cite an invoice for the same stay, which prints the same dates:
+`hq-024` cites only the billing letter, and `hq-029` and `hq-071` cite the
+letter and an invoice. So every problem that comes from the model rather than
+from retrieval or the matcher is on a discharge-letter question: the refusal
+above and these 3 citations.
+
+Compared with the main set's first pass (11-05 and 11-07, before the fixes),
+where all 26 misses were refusals caused by retrieval, the held-out misses
+come from retrieval (7), the matcher (3) and the model (1). None of the 11
+misses states a wrong value.
+
+Caveats: one run per question at temperature 0.1 on synthetic documents;
+only 6 unanswerable questions; questions 103 to 114 ran four and a half hours
+after the rest, with the same commit and settings; latency is not reported,
+as on the main set, because the timed call includes the Groq SDK's waits on
+the per-minute token limit, which set the pace (a median of about 12.5 s per
+request in runs J and K).
+
 ### What the held-out numbers mean
 
 - Out of sample, the default retriever puts the source document in the top 5
   for 0.935 of the questions instead of 1.000, and the keyword classifier
-  labels 0.767 of the documents correctly instead of 1.000. Each figure comes
-  from one deterministic run.
-- The set is small: one question moves recall by 0.009 and one document moves
-  accuracy by 0.033, and each layout is a single template, so all three SOAP
-  notes fail for one reason.
+  labels 0.767 of the documents correctly instead of 1.000; each figure comes
+  from one deterministic run (H). Extraction reaches field F1 0.947 instead
+  of 0.986 (I), and 0.898 of the answers are scored correct instead of 1.000
+  (J to O; 0.926 counting the 3 answers written in words); each of these
+  comes from one run of a model
+  that is not deterministic.
+- The set is small: one question moves recall or answer accuracy by 0.009
+  and one document moves classification accuracy by 0.033, and each layout is
+  a single template, so all three SOAP notes fail for one reason.
 - It is still synthetic and cleanly laid out, and every question still names
   a patient or a document number.
 - Do not tune on it. A change made in response to these misses (another
-  identifier shape, new keywords, other fusion weights) needs a new held-out
-  set to be measured; on this one its result would be in-sample.
-- The OCR, extraction and rag-answer suites also accept `--dataset heldout`
-  but have not been run on it: this machine has no Tesseract, and the LLM
-  suites need a Groq key.
+  identifier shape, new keywords, other fusion weights, field descriptions in
+  the Groq extraction prompt, a matcher for blood pressure written in words)
+  needs a new held-out set to be measured; on this one its result would be
+  in-sample.
+- Not run on it: the OCR suite and the scanned variants for extraction (this
+  machine has no Tesseract).
 
 ## Thresholds and CI
 
