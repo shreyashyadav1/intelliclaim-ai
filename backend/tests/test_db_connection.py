@@ -12,8 +12,9 @@ from db.connection import redact_mongo_uri
     ("uri", "expected"),
     [
         (
-            "mongodb+srv://alice:s3cr3t@cluster0.abcd.mongodb.net/intelliclaim?retryWrites=true&w=majority",
-            "mongodb+srv://***@cluster0.abcd.mongodb.net/intelliclaim",
+            # A made-up host under the reserved .invalid TLD, so the fixture cannot pass for an Atlas URI.
+            "mongodb+srv://alice:s3cr3t@db.example.invalid/intelliclaim?retryWrites=true&w=majority",
+            "mongodb+srv://***@db.example.invalid/intelliclaim",
         ),
         (
             "mongodb://admin:p%40ss@h1:27017,h2:27017/db?replicaSet=rs0",

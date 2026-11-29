@@ -33,7 +33,7 @@ def test_generated_claims_and_documents_are_consistent():
         ("mongodb://mongodb:27017", True),
         ("mongodb://[::1]:27017", True),
         ("mongodb://user:pass@localhost:27017/db?authSource=admin", True),
-        ("mongodb+srv://user:pass@cluster0.example.mongodb.net/intelliclaim", False),
+        ("mongodb+srv://user:pass@db.example.invalid/intelliclaim", False),
         ("mongodb://db.example.com:27017", False),
         ("mongodb://localhost:27017,db.example.com:27017", False),
         ("not-a-uri", False),

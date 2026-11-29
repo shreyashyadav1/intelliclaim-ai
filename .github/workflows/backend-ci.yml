@@ -62,6 +62,16 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
+      # nltk (3.10.4 and later) will not read data from a group-writable directory, and this
+      # runner's site-packages, where llama-index-core ships the sentence splitter's NLTK data,
+      # is group-writable. Copy that data into a private directory and point NLTK_DATA at it.
+      - name: Give NLTK a private data directory
+        run: |
+          umask 022
+          bundled="$(python -c 'import importlib.util, os; print(os.path.join(importlib.util.find_spec("llama_index.core").submodule_search_locations[0], "_static", "nltk_cache"))')"
+          cp -R "$bundled" "$RUNNER_TEMP/nltk_data"
+          echo "NLTK_DATA=$RUNNER_TEMP/nltk_data" >> "$GITHUB_ENV"
+
       - name: Lint (ruff)
         run: ruff check .
 
@@ -112,6 +122,16 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+
+      # nltk (3.10.4 and later) will not read data from a group-writable directory, and this
+      # runner's site-packages, where llama-index-core ships the sentence splitter's NLTK data,
+      # is group-writable. Copy that data into a private directory and point NLTK_DATA at it.
+      - name: Give NLTK a private data directory
+        run: |
+          umask 022
+          bundled="$(python -c 'import importlib.util, os; print(os.path.join(importlib.util.find_spec("llama_index.core").submodule_search_locations[0], "_static", "nltk_cache"))')"
+          cp -R "$bundled" "$RUNNER_TEMP/nltk_data"
+          echo "NLTK_DATA=$RUNNER_TEMP/nltk_data" >> "$GITHUB_ENV"
 
       - name: Cache the embedding model
         uses: actions/cache@v6
