@@ -815,10 +815,12 @@ All of them call Groq `openai/gpt-oss-120b` on the free tier with the
 production settings, as the main-set runs did: JSON mode at temperature 0 for
 extraction, hybrid retrieval with the top 5 chunks of 384 tokens for answers,
 and the default `GROQ_REASONING_EFFORT` (`low`). `c5d8352` is the `master`
-commit that contains the held-out set; the tree was clean, and nothing was
-changed for these runs. Since the main-set LLM runs, the extraction path has
-gained the retry of JSON-validation failures (`56b6e21`, not triggered in run
-I) and request tracing (`7313eb2`); the answer path only the tracing. The
+commit that contains the held-out set, and no code was changed for these
+runs. Runs I and J ran on a clean tree. K to N record uncommitted changes
+because this README was being edited while they ran; it was the only changed
+file, and no suite reads it. Since the main-set LLM runs, the extraction path
+has gained the retry of JSON-validation failures (`56b6e21`, not triggered in
+run I) and request tracing (`7313eb2`); the answer path only the tracing. The
 rag-answer runs read the embedding model from a local copy of the same files
 (`FASTEMBED_CACHE_PATH`). As for every run, the result files are gitignored.
 
