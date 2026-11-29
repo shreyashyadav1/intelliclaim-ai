@@ -1,0 +1,1148 @@
+{
+  "seed": 58219,
+  "documents": [
+    {
+      "id": "ho-001",
+      "filename": "ho-001.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "billing_letter",
+      "reference": "HB/2026/32069",
+      "fields": {
+        "policy_number": "TLA99492942",
+        "claim_number": "26-1750-25079",
+        "patient_name": "Laurie Guzman",
+        "diagnosis": "Cerebral infarction, unspecified (I63.9)",
+        "treatment_cost": 23555.07,
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": "2026-04-28",
+        "date_of_admission": "2026-04-28",
+        "date_of_discharge": "2026-05-03"
+      },
+      "printed": {
+        "policy_number": "TLA99492942",
+        "claim_number": "26-1750-25079",
+        "patient_name": "Laurie Guzman",
+        "diagnosis": "cerebral infarction, unspecified (I63.9)",
+        "treatment_cost": "$23,555.07",
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": "April 28, 2026",
+        "date_of_admission": "April 28, 2026",
+        "date_of_discharge": "May 3, 2026"
+      },
+      "patient": "Laurie Guzman",
+      "pages": [
+        "Brindlecove Infirmary\n207 Courtney Shoals, Wrightchester, NM 47290 | (505) 555-0140\n\nMay 9, 2026\nOur ref: HB/2026/32069\n\nLaurie Guzman\n\nDear Laurie Guzman,\n\nThank you for choosing Brindlecove Infirmary. This letter sets out the charges for your\nhospital stay from April 28, 2026 to May 3, 2026, when Dr. Thomas Ramos treated you for\ncerebral infarction, unspecified (I63.9).\n\nThe services you received were:\n- Step-down unit accommodation: $7,023.67\n- MRI brain: $2,912.90\n- Therapy services: $7,280.20\n- Laboratory services: $6,338.30\n\nTogether these charges come to $23,555.07. We have sent a claim to Thimbleleaf Assurance\nCompany for member ID TLA99492942, and the plan's claim number is 26-1750-25079. When the\nplan has processed the claim, we will write to you about any amount that is still yours to\npay.\n\nIf you have a question about these charges, please call us on (505) 555-0140.\n\nSincerely,\n\nBilly Smith\nPatient Accounts Office\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-002",
+      "filename": "ho-002.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "itemized_statement",
+      "reference": "88816551",
+      "fields": {
+        "policy_number": "TLA44445438",
+        "claim_number": "26-3547-85532",
+        "patient_name": "Lisa Morrow",
+        "diagnosis": "Heart failure, unspecified (I50.9)",
+        "treatment_cost": 31206.16,
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": "2026-03-15",
+        "date_of_admission": "2026-03-15",
+        "date_of_discharge": "2026-03-19"
+      },
+      "printed": {
+        "policy_number": "TLA44445438",
+        "claim_number": "26-3547-85532",
+        "patient_name": "MORROW, LISA",
+        "diagnosis": "I50.9 Heart failure, unspecified",
+        "treatment_cost": "$31,206.16",
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": "3/15/2026",
+        "date_of_admission": "3/15/2026",
+        "date_of_discharge": "3/19/2026"
+      },
+      "patient": "Lisa Morrow",
+      "pages": [
+        "Saffronmere Community Hospital\nPatient Financial Services | 3287 Lynn Causeway, Gonzalezton, MO 96251\nBilling questions (314) 555-0116\n\nITEMIZED STATEMENT OF SERVICES\nAccount no. 88816551\nStatement date 3/26/2026\n\nService date | Description | Amount (USD)\n3/15/2026 | Telemetry unit accommodation | 10,247.81\n3/16/2026 | Echocardiogram | 6,690.98\n3/17/2026 | Laboratory services | 7,562.95\n3/18/2026 | Pharmacy and IV fluids | 6,704.42\n\nTotal charges $31,206.16\nPayments and adjustments $0.00\nBalance $31,206.16\n\nPATIENT AND COVERAGE DETAILS\nPatient MORROW, LISA\nHealth plan Thimbleleaf Assurance Company, member ID TLA44445438\nPlan claim reference 26-3547-85532\nTreating clinician April Williams, MD (provider no. PN294919)\nPrimary diagnosis I50.9 Heart failure, unspecified\nInpatient stay 3/15/2026 to 3/19/2026\n\nWe have sent these charges to your health plan. Your plan will tell you what it covers, and\nwe will send a new statement for any amount that remains.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-003",
+      "filename": "ho-003.pdf",
+      "kind": "policy_summary",
+      "document_class": "policy_document",
+      "template": "plan_letter",
+      "reference": "LWK84277659",
+      "fields": {
+        "policy_number": "LWK84277659",
+        "claim_number": null,
+        "patient_name": "Denise Riley",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK84277659",
+        "claim_number": null,
+        "patient_name": "Denise Riley",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Denise Riley",
+      "pages": [
+        "Lanternwick Health Cooperative\n4754 Katherine Crest, Salinasport, MI 87896\n\nDecember 11, 2025\n\nDenise Riley\nMember ID LWK84277659\n\nDear Denise Riley,\n\nWelcome to Lanternwick Choice EPO\n\nYour Lanternwick Choice EPO policy with Lanternwick Health Cooperative starts on January 1,\n2026 and ends on December 31, 2026 unless it is renewed. This letter explains how you and\nthe plan share the cost of covered care; the enclosed policy booklet has the full terms.\n\nEach calendar year you pay the first $1,250 of covered costs yourself. This is your\ndeductible. After that you pay 10% of the cost of covered care and we pay the rest, until\nyour payments for the year reach $3,500, your out-of-pocket limit. From then on we pay for\ncovered care in full until the end of the calendar year.\n\nSome services have a fixed charge instead: $15 for a visit to your primary care doctor, $80\nfor a specialist and $150 for the emergency room.\n\nPreventive care, such as a yearly check-up and recommended vaccines, costs you nothing.\n\nQuestions? Call member services on (616) 555-0168.\n\nSincerely,\n\nPhillip Holmes\nMember Services\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-004",
+      "filename": "ho-004.pdf",
+      "kind": "medical_report",
+      "document_class": "medical_report",
+      "template": "consult_letter",
+      "reference": "OPD/26/6563",
+      "fields": {
+        "policy_number": "TLA13294070",
+        "claim_number": null,
+        "patient_name": "Sarah Mueller",
+        "diagnosis": "Urinary tract infection, site not specified (N39.0)",
+        "treatment_cost": null,
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": null,
+        "date_of_service": "2026-05-03",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "TLA13294070",
+        "claim_number": null,
+        "patient_name": "Sarah Mueller",
+        "diagnosis": "urinary tract infection, site not specified (ICD-10 N39.0)",
+        "treatment_cost": null,
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": null,
+        "date_of_service": "May 3, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Sarah Mueller",
+      "pages": [
+        "Hollyvane Medical Center\nDepartment of Urology\n86423 Jerry Neck, Port Kyle, MO 56784 | (314) 555-0138\n\nMay 9, 2026\nRef. OPD/26/6563\n\nDr. Joshua Ellis\n\nDear Dr. Ellis,\n\nRe: Sarah Mueller (Thimbleleaf Assurance Company, member TLA13294070)\n\nThank you for referring Sarah Mueller, whom I saw in the urology clinic on May 3, 2026.\nSarah told me about burning on urination and urinary frequency for two days, without fever\nor flank pain.\n\nOn examination the blood pressure was 124/63 mmHg and the pulse 96 beats per minute, with a\ntemperature of 98.4 F.\n\nMy impression is urinary tract infection, site not specified (ICD-10 N39.0). I have\nrecommended the following: Nitrofurantoin 100 mg twice daily for five days; urine culture\nsent and to be followed up.\n\nI have not booked a further appointment, but I would be glad to see Sarah again if things do\nnot settle.\n\nYours sincerely,\n\nPamela Harris, DO\nDivision of Urology\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-005",
+      "filename": "ho-005.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "itemized_statement",
+      "reference": "92035594",
+      "fields": {
+        "policy_number": "LWK29066589",
+        "claim_number": "26-9160-48784",
+        "patient_name": "Maria Henderson",
+        "diagnosis": "Diverticulitis of large intestine without perforation or abscess without bleeding (K57.32)",
+        "treatment_cost": 8011.87,
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": "2026-07-09",
+        "date_of_admission": "2026-07-09",
+        "date_of_discharge": "2026-07-11"
+      },
+      "printed": {
+        "policy_number": "LWK29066589",
+        "claim_number": "26-9160-48784",
+        "patient_name": "HENDERSON, MARIA",
+        "diagnosis": "K57.32 Diverticulitis of large intestine without perforation or abscess without bleeding",
+        "treatment_cost": "$8,011.87",
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": "7/9/2026",
+        "date_of_admission": "7/9/2026",
+        "date_of_discharge": "7/11/2026"
+      },
+      "patient": "Maria Henderson",
+      "pages": [
+        "Saffronmere Community Hospital\nPatient Financial Services | 3287 Lynn Causeway, Gonzalezton, MO 96251\nBilling questions (314) 555-0116\n\nITEMIZED STATEMENT OF SERVICES\nAccount no. 92035594\nStatement date 7/20/2026\n\nService date | Description | Amount (USD)\n7/9/2026 | Semi-private accommodation | 1,822.82\n7/10/2026 | CT abdomen and pelvis | 1,862.49\n7/11/2026 | Laboratory services | 2,088.82\n7/11/2026 | Pharmacy and IV fluids | 2,237.74\n\nTotal charges $8,011.87\nPayments and adjustments $0.00\nBalance $8,011.87\n\nPATIENT AND COVERAGE DETAILS\nPatient HENDERSON, MARIA\nHealth plan Lanternwick Health Cooperative, member ID LWK29066589\nPlan claim reference 26-9160-48784\nTreating clinician April Williams, MD (provider no. PN294919)\nPrimary diagnosis K57.32 Diverticulitis of large intestine without perforation or abscess\nwithout bleeding\nInpatient stay 7/9/2026 to 7/11/2026\n\nWe have sent these charges to your health plan. Your plan will tell you what it covers, and\nwe will send a new statement for any amount that remains.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-006",
+      "filename": "ho-006.pdf",
+      "kind": "medical_report",
+      "document_class": "medical_report",
+      "template": "soap_note",
+      "reference": "V72506137",
+      "fields": {
+        "policy_number": "LWK42217889",
+        "claim_number": null,
+        "patient_name": "Christy Rojas",
+        "diagnosis": "Gastro-esophageal reflux disease without esophagitis (K21.9)",
+        "treatment_cost": null,
+        "hospital_name": "Saltcairn Regional Medical Center",
+        "hospital_address": "6632 Walker Island, Lake Brian, NV 78903",
+        "provider_id": "PN775930",
+        "date_of_service": "2026-08-16",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK42217889",
+        "claim_number": null,
+        "patient_name": "Christy Rojas",
+        "diagnosis": "Gastro-esophageal reflux disease without esophagitis - ICD-10 K21.9",
+        "treatment_cost": null,
+        "hospital_name": "Saltcairn Regional Medical Center",
+        "hospital_address": "6632 Walker Island, Lake Brian, NV 78903",
+        "provider_id": "PN775930",
+        "date_of_service": "Aug 16, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Christy Rojas",
+      "pages": [
+        "Saltcairn Regional Medical Center - Primary Care Clinic\n6632 Walker Island, Lake Brian, NV 78903 | (775) 555-0154\n\nCLINIC VISIT NOTE\nVisit no. V72506137\nSeen Aug 16, 2026 by Crystal Rodriguez, DO (provider no. PN775930)\nPatient Christy Rojas | Coverage Lanternwick Health Cooperative, ID LWK42217889\n\nSUBJECTIVE\nBurning chest discomfort after meals and at night for about two months.\n\nOBJECTIVE\nBP 108/77 mmHg, pulse 58/min, temperature 98.4 F, oxygen saturation 97% on room air. Alert,\ncomfortable and well hydrated.\n\nASSESSMENT\nGastro-esophageal reflux disease without esophagitis - ICD-10 K21.9\n\nPLAN\nOmeprazole 20 mg daily before breakfast for eight weeks; no food within three hours of\nbedtime. Return visit in 3 weeks, or sooner if symptoms worsen.\n\nElectronically signed by Crystal Rodriguez, DO on Aug 16, 2026\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-007",
+      "filename": "ho-007.pdf",
+      "kind": "policy_summary",
+      "document_class": "policy_document",
+      "template": "coverage_certificate",
+      "reference": "MFM20304771",
+      "fields": {
+        "policy_number": "MFM20304771",
+        "claim_number": null,
+        "patient_name": "Jacqueline Miller",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "MFM20304771",
+        "claim_number": null,
+        "patient_name": "Jacqueline Miller",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Jacqueline Miller",
+      "pages": [
+        "Marrowfen Mutual Health\n97848 Juarez Prairie, New John, MI 46609 | Member services (616) 555-0190\n\nCERTIFICATE OF COVERAGE\nIssued to Jacqueline Miller\nMember ID MFM20304771 | Group no. 081051\nPlan Marrowfen Select PPO\nCoverage effective 1/1/2026 through 12/31/2026\n\nWHAT YOU PAY FOR IN-NETWORK CARE\nPrimary care office visit: $15 copay\nSpecialist office visit: $40 copay\nEmergency room visit: $150 copay\nCoinsurance (your share): 25% once the deductible is met\nDeductible: $2,000 per calendar year\nOut-of-pocket limit: $5,000 per calendar year\n\nCovered care includes doctor visits, hospital care, surgery, emergency care, laboratory\ntests, imaging and prescription drugs. Care from providers outside the network is not\ncovered except in an emergency.\nThis certificate describes your coverage in brief. The group contract sets out the full\nterms, limits and exclusions, and it controls if the two differ.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-008",
+      "filename": "ho-008.pdf",
+      "kind": "discharge_summary",
+      "document_class": "discharge_summary",
+      "template": "discharge_letter",
+      "reference": "3676080",
+      "fields": {
+        "policy_number": "MFM75731771",
+        "claim_number": null,
+        "patient_name": "Kari Carey",
+        "diagnosis": "Chronic obstructive pulmonary disease with (acute) exacerbation (J44.1)",
+        "treatment_cost": null,
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": "2026-04-01",
+        "date_of_discharge": "2026-04-08"
+      },
+      "printed": {
+        "policy_number": "MFM75731771",
+        "claim_number": null,
+        "patient_name": "Kari Carey",
+        "diagnosis": "chronic obstructive pulmonary disease with (acute) exacerbation (J44.1)",
+        "treatment_cost": null,
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": "April 1, 2026",
+        "date_of_discharge": "April 8, 2026"
+      },
+      "patient": "Kari Carey",
+      "pages": [
+        "Peregrine Shoals Medical Center\nHospital Medicine Service\n1639 Bailey Mall, Ricechester, ME 46881 | (207) 555-0134\n\nApril 11, 2026\nEncounter no. 3676080\n\nDr. Tracey Reed\n\nDear Dr. Reed,\n\nRe: Kari Carey, Marrowfen Mutual Health member MFM75731771\n\nI am writing to let you know that Kari Carey was admitted under my care on April 1, 2026\nwith chronic obstructive pulmonary disease with (acute) exacerbation (J44.1). Kari presented\nwith worsening breathlessness and wheeze after a chest cold, and was treated with nebulized\nbronchodilators, oral steroids and antibiotics; supplemental oxygen was stopped on day\nthree.\n\nKari went home on April 8, 2026 after 7 days in hospital. The only new medicine is\nPrednisone 40 mg daily for 5 days. I would be grateful if you could see Kari in your\npractice within 5 days.\n\nYours sincerely,\n\nDr. Teresa Hernandez\nAttending physician, Hospital Medicine\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-009",
+      "filename": "ho-009.pdf",
+      "kind": "policy_summary",
+      "document_class": "policy_document",
+      "template": "coverage_certificate",
+      "reference": "TLA99492942",
+      "fields": {
+        "policy_number": "TLA99492942",
+        "claim_number": null,
+        "patient_name": "Laurie Guzman",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "TLA99492942",
+        "claim_number": null,
+        "patient_name": "Laurie Guzman",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Laurie Guzman",
+      "pages": [
+        "Thimbleleaf Assurance Company\n10212 Davis Garden, South Edward, NV 21999 | Member services (775) 555-0183\n\nCERTIFICATE OF COVERAGE\nIssued to Laurie Guzman\nMember ID TLA99492942 | Group no. 090378\nPlan Thimbleleaf Saver HSA\nCoverage effective 7/1/2026 through 6/30/2027\n\nWHAT YOU PAY FOR IN-NETWORK CARE\nPrimary care office visit: $25 copay\nSpecialist office visit: $40 copay\nEmergency room visit: $150 copay\nCoinsurance (your share): 30% once the deductible is met\nDeductible: $5,500 per calendar year\nOut-of-pocket limit: $13,500 per calendar year\n\nCovered care includes doctor visits, hospital care, surgery, emergency care, laboratory\ntests, imaging and prescription drugs. Care from providers outside the network is not\ncovered except in an emergency.\nThis certificate describes your coverage in brief. The group contract sets out the full\nterms, limits and exclusions, and it controls if the two differ.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-010",
+      "filename": "ho-010.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "billing_letter",
+      "reference": "HB/2026/66651",
+      "fields": {
+        "policy_number": "MFM54119149",
+        "claim_number": "26-3152-68296",
+        "patient_name": "Melissa Dixon",
+        "diagnosis": "Sprain of unspecified ligament of right ankle, initial encounter (S93.401A)",
+        "treatment_cost": 718.93,
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": null,
+        "date_of_service": "2026-03-25",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "MFM54119149",
+        "claim_number": "26-3152-68296",
+        "patient_name": "Melissa Dixon",
+        "diagnosis": "sprain of unspecified ligament of right ankle, initial encounter (S93.401A)",
+        "treatment_cost": "$718.93",
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": null,
+        "date_of_service": "March 25, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Melissa Dixon",
+      "pages": [
+        "Peregrine Shoals Medical Center\n1639 Bailey Mall, Ricechester, ME 46881 | (207) 555-0134\n\nApril 4, 2026\nOur ref: HB/2026/66651\n\nMelissa Dixon\n\nDear Melissa Dixon,\n\nThank you for choosing Peregrine Shoals Medical Center. This letter sets out the charges for\nyour visit on March 25, 2026, when Dr. Teresa Hernandez treated you for sprain of\nunspecified ligament of right ankle, initial encounter (S93.401A).\n\nThe services you received were:\n- Walk-in clinic visit: $122.19\n- Ankle radiographs, three views: $321.52\n- Walking boot: $275.22\n\nTogether these charges come to $718.93. We have sent a claim to Marrowfen Mutual Health for\nmember ID MFM54119149, and the plan's claim number is 26-3152-68296. When the plan has\nprocessed the claim, we will write to you about any amount that is still yours to pay.\n\nIf you have a question about these charges, please call us on (207) 555-0134.\n\nSincerely,\n\nKimberly Williams\nPatient Accounts Office\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-011",
+      "filename": "ho-011.pdf",
+      "kind": "discharge_summary",
+      "document_class": "discharge_summary",
+      "template": "discharge_letter",
+      "reference": "6135205",
+      "fields": {
+        "policy_number": "MFM49359949",
+        "claim_number": null,
+        "patient_name": "Kenneth Steele",
+        "diagnosis": "Acute pancreatitis without necrosis or infection, unspecified (K85.90)",
+        "treatment_cost": null,
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": "2026-06-03",
+        "date_of_discharge": "2026-06-09"
+      },
+      "printed": {
+        "policy_number": "MFM49359949",
+        "claim_number": null,
+        "patient_name": "Kenneth Steele",
+        "diagnosis": "acute pancreatitis without necrosis or infection, unspecified (K85.90)",
+        "treatment_cost": null,
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": "June 3, 2026",
+        "date_of_discharge": "June 9, 2026"
+      },
+      "patient": "Kenneth Steele",
+      "pages": [
+        "Hollyvane Medical Center\nHospital Medicine Service\n86423 Jerry Neck, Port Kyle, MO 56784 | (314) 555-0138\n\nJune 10, 2026\nEncounter no. 6135205\n\nDr. Kelly Ferguson\n\nDear Dr. Ferguson,\n\nRe: Kenneth Steele, Marrowfen Mutual Health member MFM49359949\n\nI am writing to let you know that Kenneth Steele was admitted under my care on June 3, 2026\nwith acute pancreatitis without necrosis or infection, unspecified (K85.90). Kenneth\npresented with upper abdominal pain spreading to the back, vomiting and a raised lipase, and\nwas managed with bowel rest, intravenous fluids and pain relief; food was reintroduced once\nthe pain settled.\n\nKenneth went home on June 9, 2026 after 6 days in hospital. The only new medicine is\nOndansetron 4 mg every 8 hours as needed for nausea. I would be grateful if you could see\nKenneth in your practice within 10 days.\n\nYours sincerely,\n\nDr. Pamela Harris\nAttending physician, Hospital Medicine\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-012",
+      "filename": "ho-012.pdf",
+      "kind": "medical_report",
+      "document_class": "medical_report",
+      "template": "soap_note",
+      "reference": "V98169142",
+      "fields": {
+        "policy_number": "LWK84277659",
+        "claim_number": null,
+        "patient_name": "Denise Riley",
+        "diagnosis": "Unilateral primary osteoarthritis, right knee (M17.11)",
+        "treatment_cost": null,
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": "2026-04-29",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK84277659",
+        "claim_number": null,
+        "patient_name": "Denise Riley",
+        "diagnosis": "Unilateral primary osteoarthritis, right knee - ICD-10 M17.11",
+        "treatment_cost": null,
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": "Apr 29, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Denise Riley",
+      "pages": [
+        "Moonrake Point Hospital - Primary Care Clinic\n3769 Michael Dam, Thomasmouth, IA 17718 | (515) 555-0157\n\nCLINIC VISIT NOTE\nVisit no. V98169142\nSeen Apr 29, 2026 by Cynthia Key, DO (provider no. PN824012)\nPatient Denise Riley | Coverage Lanternwick Health Cooperative, ID LWK84277659\n\nSUBJECTIVE\nRight knee pain on stairs and stiffness after sitting, slowly worse over six months.\n\nOBJECTIVE\nBP 139/71 mmHg, pulse 81/min, temperature 98.1 F, oxygen saturation 99% on room air. Alert,\ncomfortable and well hydrated.\n\nASSESSMENT\nUnilateral primary osteoarthritis, right knee - ICD-10 M17.11\n\nPLAN\nHome exercise program and naproxen 500 mg with food as needed; steroid injection if no\nbetter in six weeks. Return visit in 4 weeks, or sooner if symptoms worsen.\n\nElectronically signed by Cynthia Key, DO on Apr 29, 2026\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-013",
+      "filename": "ho-013.pdf",
+      "kind": "discharge_summary",
+      "document_class": "discharge_summary",
+      "template": "discharge_record",
+      "reference": "IP-26-39192",
+      "fields": {
+        "policy_number": "LWK84183428",
+        "claim_number": null,
+        "patient_name": "Sarah Jones",
+        "diagnosis": "Acute pyelonephritis (N10)",
+        "treatment_cost": null,
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": null,
+        "date_of_admission": "2026-07-12",
+        "date_of_discharge": "2026-07-17"
+      },
+      "printed": {
+        "policy_number": "LWK84183428",
+        "claim_number": null,
+        "patient_name": "JONES, SARAH",
+        "diagnosis": "Acute pyelonephritis [N10]",
+        "treatment_cost": null,
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": null,
+        "date_of_admission": "12 Jul 2026",
+        "date_of_discharge": "17 Jul 2026"
+      },
+      "patient": "Sarah Jones",
+      "pages": [
+        "Moonrake Point Hospital\nInpatient Services | 3769 Michael Dam, Thomasmouth, IA 17718 | (515) 555-0157\n\nINPATIENT DISCHARGE RECORD\nAdmission no. IP-26-39192\nPatient JONES, SARAH\nCoverage Lanternwick Health Cooperative, member LWK84183428\nResponsible clinician Cynthia Key, DO (provider no. PN824012)\n\nDIAGNOSES\nPrimary: Acute pyelonephritis [N10]\nOther active problems: type 2 diabetes mellitus\n\nCLINICAL COURSE\nPresented with fever, right flank pain and vomiting, and received intravenous antibiotics\nuntil the fever settled and eating and drinking were back to normal.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented.",
+        "Moonrake Point Hospital\nDischarge record IP-26-39192 | JONES, SARAH | page 2 of 2\n\nDISCHARGE DETAILS\nAdmitted 12 Jul 2026; discharged 17 Jul 2026 to home.\nLength of hospitalization: 5 days\nMedicines to continue at home: Ciprofloxacin 500 mg twice daily for 7 days.\nNext appointment: family doctor within 10 days; bring this record to the visit.\nAdvice given: build up activity gradually and seek urgent care for fever, new pain or\nbreathlessness.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-014",
+      "filename": "ho-014.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "billing_letter",
+      "reference": "HB/2026/03080",
+      "fields": {
+        "policy_number": "LWK67634571",
+        "claim_number": "26-3855-17545",
+        "patient_name": "Dylan Roberson",
+        "diagnosis": "Otitis media, unspecified, left ear (H66.92)",
+        "treatment_cost": 146.01,
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": "2026-04-05",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK67634571",
+        "claim_number": "26-3855-17545",
+        "patient_name": "Dylan Roberson",
+        "diagnosis": "otitis media, unspecified, left ear (H66.92)",
+        "treatment_cost": "$146.01",
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": "April 5, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Dylan Roberson",
+      "pages": [
+        "Brindlecove Infirmary\n207 Courtney Shoals, Wrightchester, NM 47290 | (505) 555-0140\n\nApril 11, 2026\nOur ref: HB/2026/03080\n\nDylan Roberson\n\nDear Dylan Roberson,\n\nThank you for choosing Brindlecove Infirmary. This letter sets out the charges for your\nvisit on April 5, 2026, when Dr. Thomas Ramos treated you for otitis media, unspecified,\nleft ear (H66.92).\n\nThe services you received were:\n- Established patient visit: $33.21\n- Otoscopic examination: $47.94\n- Clinic-dispensed medicine: $64.86\n\nTogether these charges come to $146.01. We have sent a claim to Lanternwick Health\nCooperative for member ID LWK67634571, and the plan's claim number is 26-3855-17545. When\nthe plan has processed the claim, we will write to you about any amount that is still yours\nto pay.\n\nIf you have a question about these charges, please call us on (505) 555-0140.\n\nSincerely,\n\nAndrea Burke\nPatient Accounts Office\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-015",
+      "filename": "ho-015.pdf",
+      "kind": "policy_summary",
+      "document_class": "policy_document",
+      "template": "coverage_certificate",
+      "reference": "TLA44445438",
+      "fields": {
+        "policy_number": "TLA44445438",
+        "claim_number": null,
+        "patient_name": "Lisa Morrow",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "TLA44445438",
+        "claim_number": null,
+        "patient_name": "Lisa Morrow",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Lisa Morrow",
+      "pages": [
+        "Thimbleleaf Assurance Company\n10212 Davis Garden, South Edward, NV 21999 | Member services (775) 555-0183\n\nCERTIFICATE OF COVERAGE\nIssued to Lisa Morrow\nMember ID TLA44445438 | Group no. 022804\nPlan Thimbleleaf Value HMO\nCoverage effective 7/1/2026 through 6/30/2027\n\nWHAT YOU PAY FOR IN-NETWORK CARE\nPrimary care office visit: $35 copay\nSpecialist office visit: $50 copay\nEmergency room visit: $400 copay\nCoinsurance (your share): 30% once the deductible is met\nDeductible: $2,000 per calendar year\nOut-of-pocket limit: $5,000 per calendar year\n\nCovered care includes doctor visits, hospital care, surgery, emergency care, laboratory\ntests, imaging and prescription drugs. Care from providers outside the network is not\ncovered except in an emergency.\nThis certificate describes your coverage in brief. The group contract sets out the full\nterms, limits and exclusions, and it controls if the two differ.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-016",
+      "filename": "ho-016.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "itemized_statement",
+      "reference": "58113551",
+      "fields": {
+        "policy_number": "LWK84277659",
+        "claim_number": "26-7483-20049",
+        "patient_name": "Denise Riley",
+        "diagnosis": "Unilateral primary osteoarthritis, right knee (M17.11)",
+        "treatment_cost": 371.19,
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": "2026-04-29",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK84277659",
+        "claim_number": "26-7483-20049",
+        "patient_name": "RILEY, DENISE",
+        "diagnosis": "M17.11 Unilateral primary osteoarthritis, right knee",
+        "treatment_cost": "$371.19",
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": "4/29/2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Denise Riley",
+      "pages": [
+        "Moonrake Point Hospital\nPatient Financial Services | 3769 Michael Dam, Thomasmouth, IA 17718\nBilling questions (515) 555-0157\n\nITEMIZED STATEMENT OF SERVICES\nAccount no. 58113551\nStatement date 5/10/2026\n\nService date | Description | Amount (USD)\n4/29/2026 | New patient consultation | 72.35\n4/29/2026 | Knee radiographs, three views | 150.01\n4/29/2026 | Physical therapy referral | 148.83\n\nTotal charges $371.19\nPayments and adjustments $0.00\nBalance $371.19\n\nPATIENT AND COVERAGE DETAILS\nPatient RILEY, DENISE\nHealth plan Lanternwick Health Cooperative, member ID LWK84277659\nPlan claim reference 26-7483-20049\nTreating clinician Cynthia Key, DO (provider no. PN824012)\nPrimary diagnosis M17.11 Unilateral primary osteoarthritis, right knee\nOutpatient visit 4/29/2026\n\nWe have sent these charges to your health plan. Your plan will tell you what it covers, and\nwe will send a new statement for any amount that remains.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-017",
+      "filename": "ho-017.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "itemized_statement",
+      "reference": "41338865",
+      "fields": {
+        "policy_number": "TLA13294070",
+        "claim_number": "26-1710-97785",
+        "patient_name": "Sarah Mueller",
+        "diagnosis": "Urinary tract infection, site not specified (N39.0)",
+        "treatment_cost": 232.88,
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": "PN560190",
+        "date_of_service": "2026-05-03",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "TLA13294070",
+        "claim_number": "26-1710-97785",
+        "patient_name": "MUELLER, SARAH",
+        "diagnosis": "N39.0 Urinary tract infection, site not specified",
+        "treatment_cost": "$232.88",
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": "PN560190",
+        "date_of_service": "5/3/2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Sarah Mueller",
+      "pages": [
+        "Hollyvane Medical Center\nPatient Financial Services | 86423 Jerry Neck, Port Kyle, MO 56784\nBilling questions (314) 555-0138\n\nITEMIZED STATEMENT OF SERVICES\nAccount no. 41338865\nStatement date 5/7/2026\n\nService date | Description | Amount (USD)\n5/3/2026 | Established patient visit | 105.54\n5/3/2026 | Urinalysis with microscopy | 68.65\n5/3/2026 | Urine culture | 58.69\n\nTotal charges $232.88\nPayments and adjustments $0.00\nBalance $232.88\n\nPATIENT AND COVERAGE DETAILS\nPatient MUELLER, SARAH\nHealth plan Thimbleleaf Assurance Company, member ID TLA13294070\nPlan claim reference 26-1710-97785\nTreating clinician Pamela Harris, DO (provider no. PN560190)\nPrimary diagnosis N39.0 Urinary tract infection, site not specified\nOutpatient visit 5/3/2026\n\nWe have sent these charges to your health plan. Your plan will tell you what it covers, and\nwe will send a new statement for any amount that remains.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-018",
+      "filename": "ho-018.pdf",
+      "kind": "medical_report",
+      "document_class": "medical_report",
+      "template": "soap_note",
+      "reference": "V91754094",
+      "fields": {
+        "policy_number": "MFM54119149",
+        "claim_number": null,
+        "patient_name": "Melissa Dixon",
+        "diagnosis": "Sprain of unspecified ligament of right ankle, initial encounter (S93.401A)",
+        "treatment_cost": null,
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": "PN336305",
+        "date_of_service": "2026-03-25",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "MFM54119149",
+        "claim_number": null,
+        "patient_name": "Melissa Dixon",
+        "diagnosis": "Sprain of unspecified ligament of right ankle, initial encounter - ICD-10 S93.401A",
+        "treatment_cost": null,
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": "PN336305",
+        "date_of_service": "Mar 25, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Melissa Dixon",
+      "pages": [
+        "Peregrine Shoals Medical Center - Primary Care Clinic\n1639 Bailey Mall, Ricechester, ME 46881 | (207) 555-0134\n\nCLINIC VISIT NOTE\nVisit no. V91754094\nSeen Mar 25, 2026 by Teresa Hernandez, MD (provider no. PN336305)\nPatient Melissa Dixon | Coverage Marrowfen Mutual Health, ID MFM54119149\n\nSUBJECTIVE\nSwelling and pain of the right ankle after twisting it on a trail run the day before.\n\nOBJECTIVE\nBP 112/79 mmHg, pulse 87/min, temperature 98.1 F, oxygen saturation 96% on room air. Alert,\ncomfortable and well hydrated.\n\nASSESSMENT\nSprain of unspecified ligament of right ankle, initial encounter - ICD-10 S93.401A\n\nPLAN\nRest, ice, compression and elevation; walking boot for two weeks, walking as comfort allows.\nReturn visit in 6 weeks, or sooner if symptoms worsen.\n\nElectronically signed by Teresa Hernandez, MD on Mar 25, 2026\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-019",
+      "filename": "ho-019.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "billing_letter",
+      "reference": "HB/2026/19094",
+      "fields": {
+        "policy_number": "MFM49359949",
+        "claim_number": "26-8067-81279",
+        "patient_name": "Kenneth Steele",
+        "diagnosis": "Acute pancreatitis without necrosis or infection, unspecified (K85.90)",
+        "treatment_cost": 14766.41,
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": null,
+        "date_of_service": "2026-06-03",
+        "date_of_admission": "2026-06-03",
+        "date_of_discharge": "2026-06-09"
+      },
+      "printed": {
+        "policy_number": "MFM49359949",
+        "claim_number": "26-8067-81279",
+        "patient_name": "Kenneth Steele",
+        "diagnosis": "acute pancreatitis without necrosis or infection, unspecified (K85.90)",
+        "treatment_cost": "$14,766.41",
+        "hospital_name": "Hollyvane Medical Center",
+        "hospital_address": "86423 Jerry Neck, Port Kyle, MO 56784",
+        "provider_id": null,
+        "date_of_service": "June 3, 2026",
+        "date_of_admission": "June 3, 2026",
+        "date_of_discharge": "June 9, 2026"
+      },
+      "patient": "Kenneth Steele",
+      "pages": [
+        "Hollyvane Medical Center\n86423 Jerry Neck, Port Kyle, MO 56784 | (314) 555-0138\n\nJune 13, 2026\nOur ref: HB/2026/19094\n\nKenneth Steele\n\nDear Kenneth Steele,\n\nThank you for choosing Hollyvane Medical Center. This letter sets out the charges for your\nhospital stay from June 3, 2026 to June 9, 2026, when Dr. Pamela Harris treated you for\nacute pancreatitis without necrosis or infection, unspecified (K85.90).\n\nThe services you received were:\n- Semi-private accommodation: $2,590.93\n- Laboratory services: $2,557.52\n- CT abdomen and pelvis: $4,377.62\n- Pharmacy and IV fluids: $5,240.34\n\nTogether these charges come to $14,766.41. We have sent a claim to Marrowfen Mutual Health\nfor member ID MFM49359949, and the plan's claim number is 26-8067-81279. When the plan has\nprocessed the claim, we will write to you about any amount that is still yours to pay.\n\nIf you have a question about these charges, please call us on (314) 555-0138.\n\nSincerely,\n\nDeborah Winters\nPatient Accounts Office\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-020",
+      "filename": "ho-020.pdf",
+      "kind": "policy_summary",
+      "document_class": "policy_document",
+      "template": "plan_letter",
+      "reference": "LWK67634571",
+      "fields": {
+        "policy_number": "LWK67634571",
+        "claim_number": null,
+        "patient_name": "Dylan Roberson",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK67634571",
+        "claim_number": null,
+        "patient_name": "Dylan Roberson",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Dylan Roberson",
+      "pages": [
+        "Lanternwick Health Cooperative\n4754 Katherine Crest, Salinasport, MI 87896\n\nFebruary 19, 2026\n\nDylan Roberson\nMember ID LWK67634571\n\nDear Dylan Roberson,\n\nWelcome to Lanternwick Choice EPO\n\nYour Lanternwick Choice EPO policy with Lanternwick Health Cooperative starts on March 1,\n2026 and ends on February 28, 2027 unless it is renewed. This letter explains how you and\nthe plan share the cost of covered care; the enclosed policy booklet has the full terms.\n\nEach calendar year you pay the first $4,000 of covered costs yourself. This is your\ndeductible. After that you pay 25% of the cost of covered care and we pay the rest, until\nyour payments for the year reach $10,500, your out-of-pocket limit. From then on we pay for\ncovered care in full until the end of the calendar year.\n\nSome services have a fixed charge instead: $25 for a visit to your primary care doctor, $40\nfor a specialist and $150 for the emergency room.\n\nPreventive care, such as a yearly check-up and recommended vaccines, costs you nothing.\n\nQuestions? Call member services on (616) 555-0168.\n\nSincerely,\n\nCourtney Stewart\nMember Services\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-021",
+      "filename": "ho-021.pdf",
+      "kind": "medical_report",
+      "document_class": "medical_report",
+      "template": "consult_letter",
+      "reference": "OPD/26/6691",
+      "fields": {
+        "policy_number": "LWK67634571",
+        "claim_number": null,
+        "patient_name": "Dylan Roberson",
+        "diagnosis": "Otitis media, unspecified, left ear (H66.92)",
+        "treatment_cost": null,
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": "2026-04-05",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK67634571",
+        "claim_number": null,
+        "patient_name": "Dylan Roberson",
+        "diagnosis": "otitis media, unspecified, left ear (ICD-10 H66.92)",
+        "treatment_cost": null,
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": "April 5, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Dylan Roberson",
+      "pages": [
+        "Brindlecove Infirmary\nDepartment of Otolaryngology\n207 Courtney Shoals, Wrightchester, NM 47290 | (505) 555-0140\n\nApril 8, 2026\nRef. OPD/26/6691\n\nDr. Jessica Montoya\n\nDear Dr. Montoya,\n\nRe: Dylan Roberson (Lanternwick Health Cooperative, member LWK67634571)\n\nThank you for referring Dylan Roberson, whom I saw in the otolaryngology clinic on April 5,\n2026. Dylan told me about left ear pain and muffled hearing since a head cold a week ago.\n\nOn examination the blood pressure was 113/71 mmHg and the pulse 76 beats per minute, with a\ntemperature of 98.4 F.\n\nMy impression is otitis media, unspecified, left ear (ICD-10 H66.92). I have recommended the\nfollowing: Amoxicillin 875 mg twice daily for ten days; recheck the ear drum in two weeks.\n\nI have not booked a further appointment, but I would be glad to see Dylan again if things do\nnot settle.\n\nYours sincerely,\n\nThomas Ramos, MD\nDivision of Otolaryngology\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-022",
+      "filename": "ho-022.pdf",
+      "kind": "policy_summary",
+      "document_class": "policy_document",
+      "template": "plan_letter",
+      "reference": "TLA13294070",
+      "fields": {
+        "policy_number": "TLA13294070",
+        "claim_number": null,
+        "patient_name": "Sarah Mueller",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "TLA13294070",
+        "claim_number": null,
+        "patient_name": "Sarah Mueller",
+        "diagnosis": null,
+        "treatment_cost": null,
+        "hospital_name": null,
+        "hospital_address": null,
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Sarah Mueller",
+      "pages": [
+        "Thimbleleaf Assurance Company\n10212 Davis Garden, South Edward, NV 21999\n\nDecember 22, 2025\n\nSarah Mueller\nMember ID TLA13294070\n\nDear Sarah Mueller,\n\nWelcome to Thimbleleaf Value HMO\n\nYour Thimbleleaf Value HMO policy with Thimbleleaf Assurance Company starts on January 1,\n2026 and ends on December 31, 2026 unless it is renewed. This letter explains how you and\nthe plan share the cost of covered care; the enclosed policy booklet has the full terms.\n\nEach calendar year you pay the first $750 of covered costs yourself. This is your\ndeductible. After that you pay 30% of the cost of covered care and we pay the rest, until\nyour payments for the year reach $2,500, your out-of-pocket limit. From then on we pay for\ncovered care in full until the end of the calendar year.\n\nSome services have a fixed charge instead: $35 for a visit to your primary care doctor, $80\nfor a specialist and $400 for the emergency room.\n\nPreventive care, such as a yearly check-up and recommended vaccines, costs you nothing.\n\nQuestions? Call member services on (775) 555-0183.\n\nSincerely,\n\nAlexandra Thomas\nMember Services\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-023",
+      "filename": "ho-023.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "itemized_statement",
+      "reference": "61361691",
+      "fields": {
+        "policy_number": "MFM75731771",
+        "claim_number": "26-4863-75016",
+        "patient_name": "Kari Carey",
+        "diagnosis": "Chronic obstructive pulmonary disease with (acute) exacerbation (J44.1)",
+        "treatment_cost": 13417.72,
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": "PN336305",
+        "date_of_service": "2026-04-01",
+        "date_of_admission": "2026-04-01",
+        "date_of_discharge": "2026-04-08"
+      },
+      "printed": {
+        "policy_number": "MFM75731771",
+        "claim_number": "26-4863-75016",
+        "patient_name": "CAREY, KARI",
+        "diagnosis": "J44.1 Chronic obstructive pulmonary disease with (acute) exacerbation",
+        "treatment_cost": "$13,417.72",
+        "hospital_name": "Peregrine Shoals Medical Center",
+        "hospital_address": "1639 Bailey Mall, Ricechester, ME 46881",
+        "provider_id": "PN336305",
+        "date_of_service": "4/1/2026",
+        "date_of_admission": "4/1/2026",
+        "date_of_discharge": "4/8/2026"
+      },
+      "patient": "Kari Carey",
+      "pages": [
+        "Peregrine Shoals Medical Center\nPatient Financial Services | 1639 Bailey Mall, Ricechester, ME 46881\nBilling questions (207) 555-0134\n\nITEMIZED STATEMENT OF SERVICES\nAccount no. 61361691\nStatement date 4/17/2026\n\nService date | Description | Amount (USD)\n4/1/2026 | Semi-private accommodation | 2,999.47\n4/2/2026 | Respiratory therapy | 3,289.24\n4/3/2026 | Chest radiograph | 3,791.37\n4/4/2026 | Pharmacy and IV fluids | 3,337.64\n\nTotal charges $13,417.72\nPayments and adjustments $0.00\nBalance $13,417.72\n\nPATIENT AND COVERAGE DETAILS\nPatient CAREY, KARI\nHealth plan Marrowfen Mutual Health, member ID MFM75731771\nPlan claim reference 26-4863-75016\nTreating clinician Teresa Hernandez, MD (provider no. PN336305)\nPrimary diagnosis J44.1 Chronic obstructive pulmonary disease with (acute) exacerbation\nInpatient stay 4/1/2026 to 4/8/2026\n\nWe have sent these charges to your health plan. Your plan will tell you what it covers, and\nwe will send a new statement for any amount that remains.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-024",
+      "filename": "ho-024.pdf",
+      "kind": "discharge_summary",
+      "document_class": "discharge_summary",
+      "template": "discharge_record",
+      "reference": "IP-26-03848",
+      "fields": {
+        "policy_number": "LWK29066589",
+        "claim_number": null,
+        "patient_name": "Maria Henderson",
+        "diagnosis": "Diverticulitis of large intestine without perforation or abscess without bleeding (K57.32)",
+        "treatment_cost": null,
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": null,
+        "date_of_admission": "2026-07-09",
+        "date_of_discharge": "2026-07-11"
+      },
+      "printed": {
+        "policy_number": "LWK29066589",
+        "claim_number": null,
+        "patient_name": "HENDERSON, MARIA",
+        "diagnosis": "Diverticulitis of large intestine without perforation or abscess without bleeding [K57.32]",
+        "treatment_cost": null,
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": null,
+        "date_of_admission": "9 Jul 2026",
+        "date_of_discharge": "11 Jul 2026"
+      },
+      "patient": "Maria Henderson",
+      "pages": [
+        "Saffronmere Community Hospital\nInpatient Services | 3287 Lynn Causeway, Gonzalezton, MO 96251 | (314) 555-0116\n\nINPATIENT DISCHARGE RECORD\nAdmission no. IP-26-03848\nPatient HENDERSON, MARIA\nCoverage Lanternwick Health Cooperative, member LWK29066589\nResponsible clinician April Williams, MD (provider no. PN294919)\n\nDIAGNOSES\nPrimary: Diverticulitis of large intestine without perforation or abscess without bleeding\n[K57.32]\nOther active problems: none recorded\n\nCLINICAL COURSE\nPresented with left lower abdominal pain and fever. A CT scan showed uncomplicated\ndiverticulitis, which was treated with intravenous antibiotics and a clear liquid diet that\nwas then advanced.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented.",
+        "Saffronmere Community Hospital\nDischarge record IP-26-03848 | HENDERSON, MARIA | page 2 of 2\n\nDISCHARGE DETAILS\nAdmitted 9 Jul 2026; discharged 11 Jul 2026 to home with family support.\nLength of hospitalization: 2 days\nMedicines to continue at home: Metronidazole 500 mg three times daily for 7 days.\nNext appointment: family doctor within 5 days; bring this record to the visit.\nAdvice given: build up activity gradually and seek urgent care for fever, new pain or\nbreathlessness.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-025",
+      "filename": "ho-025.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "billing_letter",
+      "reference": "HB/2026/30510",
+      "fields": {
+        "policy_number": "MFM20304771",
+        "claim_number": "26-2697-85891",
+        "patient_name": "Jacqueline Miller",
+        "diagnosis": "Hyperlipidemia, unspecified (E78.5)",
+        "treatment_cost": 365.66,
+        "hospital_name": "Otterbrae General Hospital",
+        "hospital_address": "7857 Amber Ferry, Thompsonmouth, UT 54298",
+        "provider_id": null,
+        "date_of_service": "2026-02-08",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "MFM20304771",
+        "claim_number": "26-2697-85891",
+        "patient_name": "Jacqueline Miller",
+        "diagnosis": "hyperlipidemia, unspecified (E78.5)",
+        "treatment_cost": "$365.66",
+        "hospital_name": "Otterbrae General Hospital",
+        "hospital_address": "7857 Amber Ferry, Thompsonmouth, UT 54298",
+        "provider_id": null,
+        "date_of_service": "February 8, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Jacqueline Miller",
+      "pages": [
+        "Otterbrae General Hospital\n7857 Amber Ferry, Thompsonmouth, UT 54298 | (801) 555-0128\n\nFebruary 18, 2026\nOur ref: HB/2026/30510\n\nJacqueline Miller\n\nDear Jacqueline Miller,\n\nThank you for choosing Otterbrae General Hospital. This letter sets out the charges for your\nvisit on February 8, 2026, when Dr. Timothy Doyle treated you for hyperlipidemia,\nunspecified (E78.5).\n\nThe services you received were:\n- Established patient visit: $71.15\n- Lipid panel: $120.81\n- Comprehensive metabolic panel: $173.70\n\nTogether these charges come to $365.66. We have sent a claim to Marrowfen Mutual Health for\nmember ID MFM20304771, and the plan's claim number is 26-2697-85891. When the plan has\nprocessed the claim, we will write to you about any amount that is still yours to pay.\n\nIf you have a question about these charges, please call us on (801) 555-0128.\n\nSincerely,\n\nJoshua Gibbs\nPatient Accounts Office\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-026",
+      "filename": "ho-026.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "billing_letter",
+      "reference": "HB/2026/86048",
+      "fields": {
+        "policy_number": "LWK42217889",
+        "claim_number": "26-4230-66443",
+        "patient_name": "Christy Rojas",
+        "diagnosis": "Gastro-esophageal reflux disease without esophagitis (K21.9)",
+        "treatment_cost": 242.08,
+        "hospital_name": "Saltcairn Regional Medical Center",
+        "hospital_address": "6632 Walker Island, Lake Brian, NV 78903",
+        "provider_id": null,
+        "date_of_service": "2026-08-16",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "LWK42217889",
+        "claim_number": "26-4230-66443",
+        "patient_name": "Christy Rojas",
+        "diagnosis": "gastro-esophageal reflux disease without esophagitis (K21.9)",
+        "treatment_cost": "$242.08",
+        "hospital_name": "Saltcairn Regional Medical Center",
+        "hospital_address": "6632 Walker Island, Lake Brian, NV 78903",
+        "provider_id": null,
+        "date_of_service": "August 16, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Christy Rojas",
+      "pages": [
+        "Saltcairn Regional Medical Center\n6632 Walker Island, Lake Brian, NV 78903 | (775) 555-0154\n\nAugust 28, 2026\nOur ref: HB/2026/86048\n\nChristy Rojas\n\nDear Christy Rojas,\n\nThank you for choosing Saltcairn Regional Medical Center. This letter sets out the charges\nfor your visit on August 16, 2026, when Dr. Crystal Rodriguez treated you for\ngastro-esophageal reflux disease without esophagitis (K21.9).\n\nThe services you received were:\n- New patient consultation: $129.68\n- Clinic-dispensed medicine: $112.40\n\nTogether these charges come to $242.08. We have sent a claim to Lanternwick Health\nCooperative for member ID LWK42217889, and the plan's claim number is 26-4230-66443. When\nthe plan has processed the claim, we will write to you about any amount that is still yours\nto pay.\n\nIf you have a question about these charges, please call us on (775) 555-0154.\n\nSincerely,\n\nTara Evans\nPatient Accounts Office\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-027",
+      "filename": "ho-027.pdf",
+      "kind": "discharge_summary",
+      "document_class": "discharge_summary",
+      "template": "discharge_record",
+      "reference": "IP-26-86965",
+      "fields": {
+        "policy_number": "TLA44445438",
+        "claim_number": null,
+        "patient_name": "Lisa Morrow",
+        "diagnosis": "Heart failure, unspecified (I50.9)",
+        "treatment_cost": null,
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": null,
+        "date_of_admission": "2026-03-15",
+        "date_of_discharge": "2026-03-19"
+      },
+      "printed": {
+        "policy_number": "TLA44445438",
+        "claim_number": null,
+        "patient_name": "MORROW, LISA",
+        "diagnosis": "Heart failure, unspecified [I50.9]",
+        "treatment_cost": null,
+        "hospital_name": "Saffronmere Community Hospital",
+        "hospital_address": "3287 Lynn Causeway, Gonzalezton, MO 96251",
+        "provider_id": "PN294919",
+        "date_of_service": null,
+        "date_of_admission": "15 Mar 2026",
+        "date_of_discharge": "19 Mar 2026"
+      },
+      "patient": "Lisa Morrow",
+      "pages": [
+        "Saffronmere Community Hospital\nInpatient Services | 3287 Lynn Causeway, Gonzalezton, MO 96251 | (314) 555-0116\n\nINPATIENT DISCHARGE RECORD\nAdmission no. IP-26-86965\nPatient MORROW, LISA\nCoverage Thimbleleaf Assurance Company, member TLA44445438\nResponsible clinician April Williams, MD (provider no. PN294919)\n\nDIAGNOSES\nPrimary: Heart failure, unspecified [I50.9]\nOther active problems: none recorded\n\nCLINICAL COURSE\nPresented with leg swelling and breathlessness when lying flat. Intravenous diuretics\nremoved about four liters of fluid, and the regular medicines were adjusted.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented.",
+        "Saffronmere Community Hospital\nDischarge record IP-26-86965 | MORROW, LISA | page 2 of 2\n\nDISCHARGE DETAILS\nAdmitted 15 Mar 2026; discharged 19 Mar 2026 to home with family support.\nLength of hospitalization: 4 days\nMedicines to continue at home: Furosemide 40 mg each morning.\nNext appointment: family doctor within 7 days; bring this record to the visit.\nAdvice given: build up activity gradually and seek urgent care for fever, new pain or\nbreathlessness.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-028",
+      "filename": "ho-028.pdf",
+      "kind": "medical_report",
+      "document_class": "medical_report",
+      "template": "consult_letter",
+      "reference": "OPD/26/5083",
+      "fields": {
+        "policy_number": "MFM20304771",
+        "claim_number": null,
+        "patient_name": "Jacqueline Miller",
+        "diagnosis": "Hyperlipidemia, unspecified (E78.5)",
+        "treatment_cost": null,
+        "hospital_name": "Otterbrae General Hospital",
+        "hospital_address": "7857 Amber Ferry, Thompsonmouth, UT 54298",
+        "provider_id": null,
+        "date_of_service": "2026-02-08",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "printed": {
+        "policy_number": "MFM20304771",
+        "claim_number": null,
+        "patient_name": "Jacqueline Miller",
+        "diagnosis": "hyperlipidemia, unspecified (ICD-10 E78.5)",
+        "treatment_cost": null,
+        "hospital_name": "Otterbrae General Hospital",
+        "hospital_address": "7857 Amber Ferry, Thompsonmouth, UT 54298",
+        "provider_id": null,
+        "date_of_service": "February 8, 2026",
+        "date_of_admission": null,
+        "date_of_discharge": null
+      },
+      "patient": "Jacqueline Miller",
+      "pages": [
+        "Otterbrae General Hospital\nDepartment of Preventive Cardiology\n7857 Amber Ferry, Thompsonmouth, UT 54298 | (801) 555-0128\n\nFebruary 12, 2026\nRef. OPD/26/5083\n\nDr. Jeanette Marshall\n\nDear Dr. Marshall,\n\nRe: Jacqueline Miller (Marrowfen Mutual Health, member MFM20304771)\n\nThank you for referring Jacqueline Miller, whom I saw in the preventive cardiology clinic on\nFebruary 8, 2026. Jacqueline told me about a high cholesterol result from a workplace\nscreening, with no chest pain or other symptoms.\n\nOn examination the blood pressure was 133/91 mmHg and the pulse 79 beats per minute, with a\ntemperature of 98.4 F.\n\nMy impression is hyperlipidemia, unspecified (ICD-10 E78.5). I have recommended the\nfollowing: Atorvastatin 20 mg nightly; repeat the lipid panel and liver tests in twelve\nweeks.\n\nI have not booked a further appointment, but I would be glad to see Jacqueline again if\nthings do not settle.\n\nYours sincerely,\n\nTimothy Doyle, MD\nDivision of Preventive Cardiology\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-029",
+      "filename": "ho-029.pdf",
+      "kind": "discharge_summary",
+      "document_class": "discharge_summary",
+      "template": "discharge_letter",
+      "reference": "3505530",
+      "fields": {
+        "policy_number": "TLA99492942",
+        "claim_number": null,
+        "patient_name": "Laurie Guzman",
+        "diagnosis": "Cerebral infarction, unspecified (I63.9)",
+        "treatment_cost": null,
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": "2026-04-28",
+        "date_of_discharge": "2026-05-03"
+      },
+      "printed": {
+        "policy_number": "TLA99492942",
+        "claim_number": null,
+        "patient_name": "Laurie Guzman",
+        "diagnosis": "cerebral infarction, unspecified (I63.9)",
+        "treatment_cost": null,
+        "hospital_name": "Brindlecove Infirmary",
+        "hospital_address": "207 Courtney Shoals, Wrightchester, NM 47290",
+        "provider_id": null,
+        "date_of_service": null,
+        "date_of_admission": "April 28, 2026",
+        "date_of_discharge": "May 3, 2026"
+      },
+      "patient": "Laurie Guzman",
+      "pages": [
+        "Brindlecove Infirmary\nHospital Medicine Service\n207 Courtney Shoals, Wrightchester, NM 47290 | (505) 555-0140\n\nMay 6, 2026\nEncounter no. 3505530\n\nDr. Michael Mitchell\n\nDear Dr. Mitchell,\n\nRe: Laurie Guzman, Thimbleleaf Assurance Company member TLA99492942\n\nI am writing to let you know that Laurie Guzman was admitted under my care on April 28, 2026\nwith cerebral infarction, unspecified (I63.9). Laurie presented with sudden weakness of the\nleft arm. An MRI showed a small stroke, antiplatelet treatment was started, and physical and\noccupational therapy began on the second day.\n\nLaurie went home on May 3, 2026 after 5 days in hospital. The only new medicine is Aspirin\n81 mg daily. I would be grateful if you could see Laurie in your practice within 10 days.\n\nYours sincerely,\n\nDr. Thomas Ramos\nAttending physician, Hospital Medicine\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    },
+    {
+      "id": "ho-030",
+      "filename": "ho-030.pdf",
+      "kind": "invoice",
+      "document_class": "invoice",
+      "template": "itemized_statement",
+      "reference": "91589087",
+      "fields": {
+        "policy_number": "LWK84183428",
+        "claim_number": "26-6228-80824",
+        "patient_name": "Sarah Jones",
+        "diagnosis": "Acute pyelonephritis (N10)",
+        "treatment_cost": 11230.35,
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": "2026-07-12",
+        "date_of_admission": "2026-07-12",
+        "date_of_discharge": "2026-07-17"
+      },
+      "printed": {
+        "policy_number": "LWK84183428",
+        "claim_number": "26-6228-80824",
+        "patient_name": "JONES, SARAH",
+        "diagnosis": "N10 Acute pyelonephritis",
+        "treatment_cost": "$11,230.35",
+        "hospital_name": "Moonrake Point Hospital",
+        "hospital_address": "3769 Michael Dam, Thomasmouth, IA 17718",
+        "provider_id": "PN824012",
+        "date_of_service": "7/12/2026",
+        "date_of_admission": "7/12/2026",
+        "date_of_discharge": "7/17/2026"
+      },
+      "patient": "Sarah Jones",
+      "pages": [
+        "Moonrake Point Hospital\nPatient Financial Services | 3769 Michael Dam, Thomasmouth, IA 17718\nBilling questions (515) 555-0157\n\nITEMIZED STATEMENT OF SERVICES\nAccount no. 91589087\nStatement date 7/29/2026\n\nService date | Description | Amount (USD)\n7/12/2026 | Semi-private accommodation | 2,531.57\n7/13/2026 | Laboratory services | 3,409.96\n7/14/2026 | Renal ultrasound | 2,166.57\n7/15/2026 | Pharmacy and IV fluids | 3,122.25\n\nTotal charges $11,230.35\nPayments and adjustments $0.00\nBalance $11,230.35\n\nPATIENT AND COVERAGE DETAILS\nPatient JONES, SARAH\nHealth plan Lanternwick Health Cooperative, member ID LWK84183428\nPlan claim reference 26-6228-80824\nTreating clinician Cynthia Key, DO (provider no. PN824012)\nPrimary diagnosis N10 Acute pyelonephritis\nInpatient stay 7/12/2026 to 7/17/2026\n\nWe have sent these charges to your health plan. Your plan will tell you what it covers, and\nwe will send a new statement for any amount that remains.\n\nFictional record made for software testing: every person, organization and number on it is\ninvented."
+      ]
+    }
+  ]
+}

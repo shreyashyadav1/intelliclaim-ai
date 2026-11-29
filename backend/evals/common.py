@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from evals.dataset.documents import document_text
-from evals.paths import BACKEND_DIR, DOCUMENTS_FILE, QA_FILE, RISK_CLAIMS_FILE
+from evals.paths import BACKEND_DIR, DATASETS, DatasetFiles
 from utils.paged_text import PagedText
 
 logger = logging.getLogger("evals")
@@ -40,8 +40,8 @@ def _git(*args: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-def environment(argv: list[str]) -> dict[str, Any]:
-    """What produced a run: command, commit, interpreter and package versions."""
+def environment(argv: list[str], dataset: str = "main") -> dict[str, Any]:
+    """What produced a run: command, dataset, commit, interpreter and package versions."""
     from utils.pdf_parser import tesseract_available
 
     versions = {}
@@ -58,6 +58,7 @@ def environment(argv: list[str]) -> dict[str, Any]:
     status = _git("status", "--porcelain", "--", ".")
     return {
         "command": "python -m evals.run " + " ".join(argv),
+        "dataset": dataset,
         "started_at": datetime.now(UTC).isoformat(timespec="seconds"),
         # EVAL_GIT_COMMIT names the commit when the run happens outside a git checkout (e.g. in a container).
         "git_commit": _git("rev-parse", "HEAD") or os.environ.get("EVAL_GIT_COMMIT"),
@@ -71,15 +72,27 @@ def environment(argv: list[str]) -> dict[str, Any]:
 
 @dataclass
 class Context:
-    """Lazily loaded dataset and derived text, shared by the suites of one run."""
+    """Lazily loaded dataset and derived text, shared by the suites of one run.
+
+    dataset names the ground truth (evals.paths.DATASETS): "main" or "heldout".
+    """
 
     limit: int | None = None
     offset: int = 0
     use_llm: bool = False
     retrieval_mode: str | None = None
     question_ids: tuple[str, ...] = ()
+    dataset: str = "main"
     _ocr: dict[str, PagedText] | None = field(default=None, repr=False)
     ocr_seconds: dict[str, float] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.dataset not in DATASETS:
+            raise ValueError(f"unknown dataset {self.dataset!r}; choose from {', '.join(DATASETS)}")
+
+    @property
+    def files(self) -> DatasetFiles:
+        return DATASETS[self.dataset]
 
     def window(self, items: list[Any]) -> list[Any]:
         """The items a run covers: skip the first `offset`, then keep at most `limit`."""
@@ -95,15 +108,17 @@ class Context:
 
     @cached_property
     def documents(self) -> list[dict[str, Any]]:
-        return json.loads(Path(DOCUMENTS_FILE).read_text())["documents"]
+        return json.loads(Path(self.files.documents).read_text())["documents"]
 
     @cached_property
     def questions(self) -> list[dict[str, Any]]:
-        return json.loads(Path(QA_FILE).read_text())["questions"]
+        return json.loads(Path(self.files.questions).read_text())["questions"]
 
     @cached_property
     def risk_claims(self) -> dict[str, Any]:
-        return json.loads(Path(RISK_CLAIMS_FILE).read_text())
+        if self.files.risk_claims is None:
+            raise ValueError(f"the {self.dataset} dataset has no risk claims")
+        return json.loads(Path(self.files.risk_claims).read_text())
 
     @cached_property
     def text_layer(self) -> dict[str, PagedText]:
@@ -111,8 +126,8 @@ class Context:
         from evals.dataset.render import ensure_rendered, text_pdf_path
         from utils.pdf_parser import read_pdf
 
-        ensure_rendered(self.documents, scanned=False)
-        return {doc["id"]: read_pdf(str(text_pdf_path(doc)), max_pages=50) for doc in self.documents}
+        ensure_rendered(self.documents, scanned=False, dataset=self.dataset)
+        return {doc["id"]: read_pdf(str(text_pdf_path(doc, self.dataset)), max_pages=50) for doc in self.documents}
 
     def scanned_text(self) -> dict[str, PagedText]:
         """Each document's text as the application OCRs it from the scanned PDF (needs tesseract)."""
@@ -120,11 +135,11 @@ class Context:
             from evals.dataset.render import ensure_rendered, scanned_pdf_path
             from utils.pdf_parser import read_pdf
 
-            ensure_rendered(self.documents, scanned=True)
+            ensure_rendered(self.documents, scanned=True, dataset=self.dataset)
             ocr: dict[str, PagedText] = {}
             for position, doc in enumerate(self.documents, start=1):
                 started = time.perf_counter()
-                ocr[doc["id"]] = read_pdf(str(scanned_pdf_path(doc)), max_pages=50)
+                ocr[doc["id"]] = read_pdf(str(scanned_pdf_path(doc, self.dataset)), max_pages=50)
                 self.ocr_seconds[doc["id"]] = time.perf_counter() - started
                 if position % 10 == 0:
                     logger.info("OCR: %d/%d documents", position, len(self.documents))

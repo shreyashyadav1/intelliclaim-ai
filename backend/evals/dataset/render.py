@@ -8,7 +8,9 @@ Render the dataset's documents to PDFs (generated on demand, not committed).
   in an image-only PDF, like a flatbed scan. Noise is seeded per document.
 
 A manifest records what the files were rendered from, so they are rebuilt
-when the ground truth or the renderer changes.
+when the ground truth or the renderer changes. The held-out set renders
+into text/heldout/ and scanned/heldout/ with its own manifest, so rendering
+one dataset never marks the other's PDFs as outdated.
 """
 
 import hashlib
@@ -92,36 +94,44 @@ def _fingerprint(documents: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def ensure_rendered(documents: list[dict[str, Any]], *, scanned: bool = True) -> None:
-    """Render any missing or outdated PDFs for the documents."""
+def output_paths(dataset: str = "main") -> tuple[Path, Path, Path]:
+    """Where a dataset's PDFs are rendered: (text PDF directory, scanned PDF directory, manifest)."""
+    if dataset == "main":
+        return TEXT_DIR, SCANNED_DIR, MANIFEST
+    return TEXT_DIR / dataset, SCANNED_DIR / dataset, MANIFEST.with_name(f"manifest-{dataset}.json")
+
+
+def ensure_rendered(documents: list[dict[str, Any]], *, scanned: bool = True, dataset: str = "main") -> None:
+    """Render any missing or outdated PDFs for the documents of a dataset."""
+    text_dir, scanned_dir, manifest = output_paths(dataset)
     fingerprint = _fingerprint(documents)
     try:
-        current = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+        current = json.loads(manifest.read_text()) if manifest.exists() else {}
     except ValueError:
         current = {}
     stale = current.get("fingerprint") != fingerprint
-    TEXT_DIR.mkdir(parents=True, exist_ok=True)
-    SCANNED_DIR.mkdir(parents=True, exist_ok=True)
+    text_dir.mkdir(parents=True, exist_ok=True)
+    scanned_dir.mkdir(parents=True, exist_ok=True)
 
     rendered = 0
     for index, doc in enumerate(documents):
-        text_pdf = TEXT_DIR / doc["filename"]
+        text_pdf = text_dir / doc["filename"]
         if stale or not text_pdf.exists():
             render_text_pdf(doc["pages"], text_pdf)
             rendered += 1
-        scan_pdf = SCANNED_DIR / doc["filename"]
+        scan_pdf = scanned_dir / doc["filename"]
         if scanned and (stale or not scan_pdf.exists()):
             render_scanned_pdf(text_pdf, scan_pdf, SCAN_SEED + index)
             rendered += 1
     if stale or rendered:
-        MANIFEST.write_text(json.dumps({"fingerprint": fingerprint}, indent=2) + "\n")
+        manifest.write_text(json.dumps({"fingerprint": fingerprint}, indent=2) + "\n")
     if rendered:
         logger.info("Rendered %d PDF files into %s", rendered, GENERATED_DIR)
 
 
-def text_pdf_path(doc: dict[str, Any]) -> Path:
-    return TEXT_DIR / doc["filename"]
+def text_pdf_path(doc: dict[str, Any], dataset: str = "main") -> Path:
+    return output_paths(dataset)[0] / doc["filename"]
 
 
-def scanned_pdf_path(doc: dict[str, Any]) -> Path:
-    return SCANNED_DIR / doc["filename"]
+def scanned_pdf_path(doc: dict[str, Any], dataset: str = "main") -> Path:
+    return output_paths(dataset)[1] / doc["filename"]
