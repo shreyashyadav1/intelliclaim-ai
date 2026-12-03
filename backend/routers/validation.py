@@ -7,13 +7,13 @@ Endpoints for claim validation, risk detection, and flagged claims.
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, StringConstraints
 
 from config import settings
 from db.connection import get_database
 from models.extraction import CLAIM_FIELDS
-from security import AI_LIMIT, BULK_LIMIT, limiter
+from security import AI_LIMIT, BULK_LIMIT, APIKeyRoute, limiter, require_api_key
 from services.llm import LLMError
 from services.risk_levels import flagged_claims_query
 from services.tracing import store_usage, track_usage
@@ -21,7 +21,7 @@ from services.validation_service import validation_service as validator
 from utils.helpers import utc_now
 
 logger = logging.getLogger("intelliclaim.validation")
-router = APIRouter()
+router = APIRouter(route_class=APIKeyRoute)
 
 MAX_BATCH_SIZE = 100
 
@@ -61,7 +61,7 @@ async def _store_result(db, claim: dict, result: dict) -> None:
         await db.claims.update_one({"_id": claim["_id"]}, {"$set": update_data})
 
 
-@router.post("/validate/{claim_id}")
+@router.post("/validate/{claim_id}", dependencies=[Depends(require_api_key)])
 @limiter.limit(AI_LIMIT)
 async def validate_claim(request: Request, claim_id: str):
     """Run validation on a single claim and update its risk score/flags.
@@ -110,7 +110,7 @@ async def get_flagged_claims(
     }
 
 
-@router.post("/batch-validate")
+@router.post("/batch-validate", dependencies=[Depends(require_api_key)])
 @limiter.limit(BULK_LIMIT)
 async def batch_validate(request: Request, payload: BatchValidateRequest):
     """Validate up to 100 claims.

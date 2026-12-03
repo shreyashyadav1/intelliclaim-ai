@@ -11,10 +11,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent
+
+# API keys travel in an HTTP header, so they must be printable ASCII without
+# spaces, and long enough that guessing one is hopeless.
+API_KEY_MIN_LENGTH = 16
 
 
 @dataclass(frozen=True)
@@ -73,6 +77,9 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",
+        # Some settings are secrets (API_KEYS, the provider keys, a MONGODB_URI with a
+        # password), so a validation error names the setting but never echoes its value.
+        hide_input_in_errors=True,
     )
 
     # AI providers
@@ -132,6 +139,13 @@ class Settings(BaseSettings):
     )
 
     # API protection
+    API_KEYS: Annotated[list[SecretStr], NoDecode] = Field(
+        default_factory=list,
+        description=(
+            "Comma-separated keys (or a JSON array). When set, every endpoint that changes data requires "
+            "one in the X-API-Key header or as Authorization: Bearer; empty leaves them open (demo mode)"
+        ),
+    )
     ADMIN_API_KEY: str | None = Field(
         default=None,
         description="When set, destructive and costly endpoints require this value in the X-Admin-Key header",
@@ -196,6 +210,42 @@ class Settings(BaseSettings):
             return None
         return value
 
+    @field_validator("API_KEYS", mode="before")
+    @classmethod
+    def _parse_api_keys(cls, value: Any) -> Any:
+        """A comma-separated string or a JSON array; blank entries (e.g. `API_KEYS=`) are dropped."""
+        if isinstance(value, str):
+            text = value.strip()
+            if text.startswith("["):
+                try:
+                    value = json.loads(text)
+                except json.JSONDecodeError as exc:
+                    raise ValueError("API_KEYS is not a valid JSON array") from exc
+            else:
+                value = text.split(",")
+        if isinstance(value, list | tuple):
+            stripped = (item.strip() if isinstance(item, str) else item for item in value)
+            return [item for item in stripped if item != ""]
+        return value
+
+    @field_validator("API_KEYS")
+    @classmethod
+    def _check_api_keys(cls, keys: list[SecretStr]) -> list[SecretStr]:
+        """Reject keys that are easy to guess or cannot be sent in a header; drop duplicates.
+
+        The messages never include a key, and hide_input_in_errors keeps pydantic from
+        appending the raw value.
+        """
+        unique: dict[str, SecretStr] = {}
+        for key in keys:
+            text = key.get_secret_value()
+            if len(text) < API_KEY_MIN_LENGTH:
+                raise ValueError(f"every API key needs at least {API_KEY_MIN_LENGTH} characters")
+            if not (text.isascii() and text.isprintable()) or any(char.isspace() for char in text):
+                raise ValueError("API keys may only contain printable ASCII characters, without spaces")
+            unique.setdefault(text, key)
+        return list(unique.values())
+
     @field_validator("RAG_RETRIEVAL_MODE", mode="before")
     @classmethod
     def _normalise_mode(cls, value: Any) -> Any:
@@ -227,6 +277,11 @@ class Settings(BaseSettings):
     def has_groq_key(self) -> bool:
         """Check if Groq API key is configured."""
         return bool(self.GROQ_API_KEY and self.GROQ_API_KEY.strip())
+
+    @property
+    def api_keys_enabled(self) -> bool:
+        """True when endpoints that change data require one of API_KEYS."""
+        return bool(self.API_KEYS)
 
     @property
     def max_upload_bytes(self) -> int:

@@ -26,7 +26,7 @@ either real or explicitly labelled as mock.
 
 The hosted backend is offline for now and will be restored; until then the frontend at
 [intelliclaim-ai.vercel.app](https://intelliclaim-ai.vercel.app) says that the demo server is offline. Everything
-runs locally, and demo mode (`MOCK_LLM=true`) needs no API key. See [Local setup](#local-setup).
+runs locally, and demo mode (`MOCK_LLM=true`) needs no AI provider key. See [Local setup](#local-setup).
 
 ## Screenshots
 
@@ -168,10 +168,15 @@ developer tiers on 2026-08-16. gpt-oss reasons before answering, at `GROQ_REASON
 extraction, the risk review and search answers alike, and the reasoning counts toward `max_tokens`, so the limits leave
 room for it.
 
-**Abuse limits without accounts.** Per-client rate limits (slowapi) cover uploads, writes, AI calls, search and bulk
-operations, with `TRUSTED_PROXY_COUNT` deciding how much of `X-Forwarded-For` to trust. When `ADMIN_API_KEY` is set,
-deletes, `POST /api/rag/index-all` and the Groq connectivity check require it in `X-Admin-Key`. Uploads are checked by
-their bytes (not the client's Content-Type), and size limits are enforced while streaming.
+**API keys for changes, rate limits for everything, still no accounts.** With `API_KEYS` set, every endpoint that
+changes data needs one of the keys, checked as soon as the route is matched and before the request body is read, so an
+anonymous upload never reaches the multipart parser, the disk or the image decoder. Reads and search stay open, so a
+public demo still works for visitors; the frontend asks for a key only when the server refuses a change. Per-client
+rate limits (slowapi) cover uploads, writes, AI calls, search and bulk operations, with `TRUSTED_PROXY_COUNT` deciding
+how much of `X-Forwarded-For` to trust, and the same per-client counting refuses a client's keys for the rest of the
+minute after ten wrong ones. The admin key (`ADMIN_API_KEY`) still guards deletes, `POST /api/rag/index-all` and the
+Groq connectivity check, on top. Uploads are checked by their bytes (not the client's Content-Type), and size limits are
+enforced while streaming. What is and is not protected: [Security](#security).
 
 ## Evaluation
 
@@ -376,7 +381,8 @@ http://localhost:16686 ([docs/TRACING.md](docs/TRACING.md)).
 
 **Deployment.** Railway builds the root `Dockerfile` and health-checks `/api/health`; Vercel builds `frontend/` with
 the root `vercel.json`. Set `VITE_API_URL` in Vercel to the backend URL including `/api`, and add the Vercel origin to
-`ALLOWED_ORIGINS`.
+`ALLOWED_ORIGINS`. Set `API_KEYS` (and `ADMIN_API_KEY`) on Railway to stop anonymous uploads and changes; the frontend
+needs no key of its own (see [Security](#security)).
 
 ## Configuration
 
@@ -399,7 +405,8 @@ Backend settings come from environment variables or `backend/.env`; [.env.exampl
 | `FASTEMBED_CACHE_PATH` | empty | Where the embedding model is cached; empty uses fastembed's temporary directory (the Docker image sets `/opt/fastembed`) |
 | `RAG_RETRIEVAL_MODE` | `hybrid` | `hybrid` (vector + BM25) or `vector` |
 | `RISK_FLAG_THRESHOLD` | `15` | Score from which a claim is medium risk and on the flagged list (high risk starts at 60) |
-| `ADMIN_API_KEY` | empty | When set, deletes, `POST /api/rag/index-all` and `GET /api/health/groq` require `X-Admin-Key` |
+| `API_KEYS` | empty | Comma-separated keys (or a JSON array), 16 or more printable ASCII characters each. When set, every endpoint that changes data requires one in `X-API-Key` (or `Authorization: Bearer`); empty is demo mode: those endpoints are open, and startup logs a warning |
+| `ADMIN_API_KEY` | empty | When set, deletes, `POST /api/rag/index-all` and `GET /api/health/groq` require `X-Admin-Key`, checked separately from `API_KEYS` |
 | `RATE_LIMIT_ENABLED` | `true` | Per-client rate limits on write and AI endpoints |
 | `TRUSTED_PROXY_COUNT` | `1` | Reverse proxies whose `X-Forwarded-For` entries are trusted; use `0` when clients connect directly |
 | `TRACING_ENABLED` | `false` | Export OpenTelemetry spans over OTLP; spans and `X-Trace-Id` headers exist either way |
@@ -408,38 +415,97 @@ Backend settings come from environment variables or `backend/.env`; [.env.exampl
 | `OPENAI_INPUT_USD_PER_MTOK`, `OPENAI_OUTPUT_USD_PER_MTOK` | empty | OpenAI prices; without them OpenAI calls are counted as unpriced |
 | `ALLOWED_ORIGINS` | local dev servers and the Vercel app | CORS origins, comma-separated or a JSON array (`.env.example`: `http://localhost:5173,http://127.0.0.1:5173`) |
 
-Frontend: `VITE_API_URL` (default `http://localhost:8000/api`) in `frontend/.env.local`. Tests: `TEST_MONGODB_URI`
+Frontend: `VITE_API_URL` (default `http://localhost:8000/api`) in `frontend/.env.local`; there is deliberately no key
+setting, since `VITE_*` values are built into the public bundle. Tests: `TEST_MONGODB_URI`
 (default `mongodb://localhost:27017`). Evaluation settings (`EVAL_*`) are described in the evals README.
 
 ## API overview
 
-Interactive documentation is served at `/docs`. Errors use `{"detail": "..."}`: 503 when no AI provider is configured,
-502 when it fails, 409 when the search index was built with another embedding model, 429 when rate-limited.
+Interactive documentation is served at `/docs` (its Authorize button takes an API key). Errors use
+`{"detail": "..."}`: 503 when no AI provider is configured, 502 when it fails, 409 when the search index was built with
+another embedding model, 429 when rate-limited, and 401 when a key is missing or wrong. A 401 for an API key also
+carries `"code": "api_key_missing"` or `"api_key_invalid"` and a `WWW-Authenticate: Bearer` challenge; one for the
+admin key has `detail` only.
 
-| Area | Endpoints |
-|---|---|
-| System | `GET /api/health` (database, AI provider, mock mode), `GET /api/health/groq` |
-| Documents | `POST /api/documents/upload`, `GET /api/documents`, `GET /api/documents/{id}`, `DELETE /api/documents/{id}` (also removes vectors and claim links) |
-| Extraction | `POST /api/extract/{document_id}` (creates or updates the claim), `GET /api/extract/{document_id}/results` |
-| Claims | `GET /api/claims` (status, risk level and text filters), `GET /api/claims/{id}`, `PUT /api/claims/{id}` (status, or corrections to the eleven fields, coerced like extraction output; other keys are a 422), `DELETE /api/claims/{id}`, `GET /api/claims/{id}/documents` |
-| Search | `POST /api/rag/query`, `POST /api/rag/index/{document_id}`, `POST /api/rag/index-all`, `GET /api/rag/stats` |
-| Validation | `POST /api/validate/{claim_id}`, `POST /api/batch-validate` (up to 100 claims), `GET /api/validate/flagged` |
-| Analytics | `GET /api/analytics/overview`, `/claims-trend`, `/risk-distribution`, `/recent-claims` |
-| MCP (separate process) | `search_documents`, `get_claim`, `list_flagged_claims`, `validate_claim`; see [docs/MCP.md](docs/MCP.md) |
+| Area | Endpoints | Needs an API key when `API_KEYS` is set |
+|---|---|---|
+| System | `GET /api/health` (database, AI provider, mock mode), `GET /api/health/groq` | No (`/health/groq` needs the admin key when one is set) |
+| Documents | `POST /api/documents/upload`, `GET /api/documents`, `GET /api/documents/{id}`, `DELETE /api/documents/{id}` (also removes vectors and claim links) | Upload and delete; delete also needs the admin key when one is set |
+| Extraction | `POST /api/extract/{document_id}` (creates or updates the claim), `GET /api/extract/{document_id}/results` | `POST /api/extract/{document_id}` |
+| Claims | `GET /api/claims` (status, risk level and text filters), `GET /api/claims/{id}`, `PUT /api/claims/{id}` (status, or corrections to the eleven fields, coerced like extraction output; other keys are a 422), `DELETE /api/claims/{id}`, `GET /api/claims/{id}/documents` | `PUT` and `DELETE`; delete also needs the admin key when one is set |
+| Search | `POST /api/rag/query`, `POST /api/rag/index/{document_id}`, `POST /api/rag/index-all`, `GET /api/rag/stats` | Both index endpoints (`index-all` also needs the admin key when one is set); `POST /api/rag/query` does not |
+| Validation | `POST /api/validate/{claim_id}`, `POST /api/batch-validate` (up to 100 claims), `GET /api/validate/flagged` | Both `POST`s |
+| Analytics | `GET /api/analytics/overview`, `/claims-trend`, `/risk-distribution`, `/recent-claims` | No |
+| MCP (separate process) | `search_documents`, `get_claim`, `list_flagged_claims`, `validate_claim`; see [docs/MCP.md](docs/MCP.md) | Not part of the HTTP API; its tools are read-only |
 
 Claims have no create endpoint (extraction creates them), and the UI does not delete claims. The dashboard shows the
 average risk score; `/risk-distribution` is available to clients but not charted. Every response carries an
 `X-Trace-Id` header, and `POST /api/extract/{document_id}` also returns the tokens and cost of its model call as
 `ai_usage`.
 
+## Security
+
+A deployment that should not take anonymous uploads and changes sets `API_KEYS`. Without it the API runs as before, in
+demo mode, and logs a warning at startup that writes are open.
+
+| Endpoints | Without `API_KEYS` (demo mode) | With `API_KEYS` |
+|---|---|---|
+| Upload, extraction, `PUT /api/claims/{id}`, `POST /api/rag/index/{document_id}`, validation and batch validation | Open to anyone, rate-limited | One of the keys |
+| Deletes and `POST /api/rag/index-all` | The admin key, when `ADMIN_API_KEY` is set | A key, and the admin key when `ADMIN_API_KEY` is set |
+| Every `GET` (claims, documents and their text, analytics, `/api/health`, `/docs`) and `POST /api/rag/query` | Open | Open |
+| `GET /api/health/groq` | The admin key, when set | The admin key, when set |
+| MCP server (a separate process) | Read-only tools, no authentication, listens on 127.0.0.1 by default | The same |
+
+- **Sending a key.** `X-API-Key: <key>`, or `Authorization: Bearer <key>` for tools that expect bearer tokens; when
+  both are sent, `X-API-Key` is used. Keys are read from headers only, never from the URL, so access logs cannot
+  record them. Several keys can be active at once (they are read at startup), so a key is rotated by deploying with
+  the old and the new key, then with the new one only.
+- **Choosing keys.** Each needs 16 or more printable ASCII characters without spaces, for example from
+  `python -c "import secrets; print(secrets.token_urlsafe(32))"`. The API refuses to start with a shorter key, and the
+  error names the setting without echoing it.
+- **Checked first.** The key is checked as soon as the route is matched, before the body is read, so an anonymous
+  upload is refused without the multipart parser, the disk or the image decoder ever seeing it.
+- **Guessing.** A presented key is compared in constant time with every configured key, on SHA-256 digests so key
+  lengths do not leak. After 10 wrong keys in a minute from one client (the address `TRUSTED_PROXY_COUNT` picks, as
+  for the rate limits), every key that client sends is refused with 429 until the minute is over, the right one
+  included, so a guess cannot be confirmed. The count trusts `X-Forwarded-For` exactly as far as the rate limits do:
+  with `TRUSTED_PROXY_COUNT` above the real number of proxies, a client can choose the address it is counted under,
+  to dodge the count or to have another address's keys refused for a minute, and clients behind one shared address
+  share it. This counting is off when `RATE_LIMIT_ENABLED=false`.
+- **Never logged.** No log line, trace span or response contains a key: `API_KEYS` is held as `SecretStr`, so
+  printing the settings masks it, a settings error never echoes a value, startup logs only how many keys there are,
+  and a wrong key is logged as the client address and the endpoint. A test captures every log record, span and
+  response and checks that no key appears.
+- **In the browser.** The frontend never has a key built in. When the server refuses a change for want of a key, it
+  asks for one, keeps it in `sessionStorage` until the tab is closed, sends it as `X-API-Key` with changes only (never
+  with reads) and offers to forget it. The field is a password field, so the browser may offer to save the key; that
+  is up to the user.
+- **Two keys, two jobs.** `API_KEYS` decides who may change data; `ADMIN_API_KEY` also guards what destroys or rebuilds
+  data, and the Groq check that spends provider tokens. They are checked separately: the admin key is not accepted as
+  an API key, so a delete needs both headers when both are set.
+
+Not protected, on purpose or for now:
+
+- **Reads.** Anyone who can reach the API can read every claim and document, including the extracted text. A private
+  deployment needs the API behind a private network or a real sign-in in front of it.
+- **Search spends provider tokens.** `POST /api/rag/query` changes nothing and stays open so the demo's AI search works,
+  so anonymous visitors can still use up AI credit, 20 questions a minute per client.
+- **Keys are not accounts.** A key is a shared secret: changes are not attributed to a key or a person, there are no
+  roles besides the admin key, and there is no audit log.
+- **The MCP server** is a separate process that the keys do not cover. Its tools are read-only, which a test enforces
+  by failing on any database or index write, and its HTTP transport has no authentication, so it listens on
+  127.0.0.1 by default.
+- **Counters are per process.** The wrong-key and rate-limit counters live in memory, so they reset on restart and
+  are not shared between instances.
+
 ## Testing and CI
 
 | Part | Command | Result (CI on `master`, 2026-11-29) |
 |---|---|---|
-| Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 610 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
+| Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 693 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
 | Backend lint | `ruff check .` | clean |
 | Offline evals | `python -m evals.run --suite offline --check-thresholds`, then `python -m evals.run --dataset heldout --suite retrieval --suite classification --check-thresholds` | all thresholds met, main set and held-out |
-| Frontend | `cd frontend && npm run lint && npm test && npm run build` | lint clean, 93 tests pass, build succeeds |
+| Frontend | `cd frontend && npm run lint && npm test && npm run build` | lint clean, 110 tests pass, build succeeds |
 
 Tests never call a real AI provider: provider clients are replaced by fakes, and a guard fails any test that tries to
 build a real one. The MCP tools are tested through an in-process MCP client, and tracing with an in-memory span
@@ -458,9 +524,10 @@ service, and an offline-evals job that runs the offline suites on the main set a
 - **Single instance.** ChromaDB is an embedded store on local disk, uploads live on local disk, and rate-limit
   counters are in process memory. More than one API instance needs a shared vector store, object storage and a shared
   limiter; on Railway, uploads, the Chroma index and the model cache need a mounted volume.
-- **No user accounts.** Apart from the optional admin key on destructive and bulk routes, every endpoint is open
-  (rate-limited only), and the MCP server's HTTP transport has no authentication either, which is why it listens on
-  127.0.0.1 by default. Real use needs authentication, roles and audit logs.
+- **No user accounts.** `API_KEYS` stops anonymous changes and the admin key guards destructive and bulk routes, but
+  keys are shared secrets: reads stay open, nothing records who made a change, and the MCP server's HTTP transport
+  has no authentication either, which is why it listens on 127.0.0.1 by default. Real use needs accounts, roles and
+  audit logs.
 - **Long documents are truncated for extraction** (`EXTRACTION_MAX_INPUT_CHARS`, 4,000 by default), so fields late in
   a long document are missed; the response reports `input_truncated`.
 - **The evaluation is synthetic and largely in-sample.** Documents come from templates, every question names a

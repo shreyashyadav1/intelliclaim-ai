@@ -17,6 +17,7 @@ os.environ.update(
         "GROQ_API_KEY": "",
         "OPENAI_API_KEY": "",
         "MOCK_LLM": "false",
+        "API_KEYS": "",
         "ADMIN_API_KEY": "",
         "RATE_LIMIT_ENABLED": "false",
     }

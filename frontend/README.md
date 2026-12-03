@@ -50,6 +50,13 @@ VITE_API_URL=http://localhost:8000/api   # must include the /api prefix
 For production, set `VITE_API_URL` in Vercel's environment variables to the backend URL
 including `/api`, e.g. `https://your-backend.up.railway.app/api`.
 
+No API key is ever built in: `VITE_*` values end up in the public bundle. When the backend
+sets `API_KEYS`, a change it refuses for want of a key (`401` with `code: "api_key_missing"`
+or `"api_key_invalid"`) opens a small **Enter API key** dialog; the request waits and is sent
+again with the key. The key stays in `sessionStorage`, so it lasts until the tab is closed,
+travels in the `X-API-Key` header of requests that change data (never with reads), and can be
+forgotten from the strip at the top of the page.
+
 ## Deployment
 
 Deployed via Vercel. The root `vercel.json` configures the monorepo build and the SPA rewrite:

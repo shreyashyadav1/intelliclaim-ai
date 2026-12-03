@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { setFlagThreshold } from '../utils/format';
+import { API_KEY_HEADER, forgetApiKey, getApiKey, requestApiKey } from './apiKey';
 
 /**
  * Base URL of the IntelliClaim API, including the `/api` prefix,
@@ -16,13 +17,28 @@ const api = axios.create({
   timeout: 30_000,
 });
 
-/** Error returned by every API call. `message` is always safe to show to users. */
+// The `code` of a 401 the backend sends when its API_KEYS setting needs a key.
+const API_KEY_MESSAGES = {
+  api_key_missing: 'This change needs an API key.',
+  api_key_invalid: 'The server did not accept the API key.',
+};
+
+/**
+ * Error returned by every API call. `message` is always safe to show to users;
+ * `code` is the backend's machine-readable reason, when it sends one.
+ */
 export class ApiError extends Error {
-  constructor(message, { status = null, detail = null, cause } = {}) {
+  constructor(message, { status = null, detail = null, code = null, cause } = {}) {
     super(message, { cause });
     this.name = 'ApiError';
     this.status = status;
     this.detail = detail;
+    this.code = code;
+  }
+
+  /** True when the server refused the request for want of a valid API key. */
+  get needsApiKey() {
+    return this.status === 401 && Object.hasOwn(API_KEY_MESSAGES, this.code ?? '');
   }
 }
 
@@ -50,11 +66,19 @@ function readDetail(data) {
   return null;
 }
 
+// The failed request's config travels with the error (as its cause), so the key is
+// blanked out of it before anything could log or display it.
+function redactApiKey(config) {
+  const headers = config?.headers;
+  if (typeof headers?.has === 'function' && headers.has(API_KEY_HEADER)) headers.set(API_KEY_HEADER, '[redacted]');
+}
+
 function toApiError(error) {
   if (error instanceof ApiError) return error;
   if (!axios.isAxiosError(error)) {
     return new ApiError(error?.message || 'Something went wrong.', { cause: error });
   }
+  redactApiKey(error.config);
 
   const { response } = error;
   if (!response) {
@@ -67,24 +91,62 @@ function toApiError(error) {
 
   const { status } = response;
   const detail = readDetail(response.data);
-  // A 401 detail describes the missing admin key; the generic wording reads better in the UI.
-  const message = (status !== 401 && detail)
+  const code = typeof response.data?.code === 'string' ? response.data.code : null;
+  // A 401 detail is written for API clients (which header to send); the UI has its own
+  // wording for a missing API key, and for the admin key the public demo does not share.
+  const message = (status === 401 && API_KEY_MESSAGES[code])
+    || (status !== 401 && detail)
     || FALLBACK_MESSAGES[status]
     || `Request failed with HTTP ${status}.`;
-  return new ApiError(message, { status, detail, cause: error });
+  return new ApiError(message, { status, detail, code, cause: error });
+}
+
+// Requests that only read never need the key, so it is not sent with them: fewer
+// copies of it in flight, and no CORS preflight for every GET.
+const READ_METHODS = new Set(['get', 'head', 'options']);
+
+// Sends the saved API key, if there is one, with every request that can change data.
+api.interceptors.request.use((config) => {
+  const key = getApiKey();
+  if (key && !READ_METHODS.has(config.method?.toLowerCase())) config.headers.set(API_KEY_HEADER, key);
+  return config;
+});
+
+function apiKeyRefusal(error) {
+  const { response } = error ?? {};
+  return response?.status === 401 && Object.hasOwn(API_KEY_MESSAGES, response.data?.code ?? '');
+}
+
+/**
+ * A request the server refused for want of a valid API key waits while the user is
+ * asked for one, then goes again with it (the refusal came before the server did
+ * anything). If the user cancels, it fails with the usual error.
+ */
+async function retryWithApiKey(error) {
+  const { config } = error;
+  const sentKey = config.headers?.get?.(API_KEY_HEADER) ?? null;
+  const savedKey = getApiKey();
+  if (!savedKey || savedKey === sentKey) {
+    if (sentKey) forgetApiKey();
+    if (!(await requestApiKey({ rejected: Boolean(sentKey) }))) throw toApiError(error);
+  }
+  // Otherwise a key was saved while this request was in flight: just send it.
+  return api.request(config);
 }
 
 api.interceptors.response.use(
   (response) => response.data,
-  (error) => Promise.reject(toApiError(error)),
+  (error) => (apiKeyRefusal(error) && error.config ? retryWithApiKey(error) : Promise.reject(toApiError(error))),
 );
 
 /**
  * User-facing message for a failed call. `overrides` maps HTTP status codes to
  * context-specific wording, e.g. `{ 401: 'Deleting is disabled on the public demo.' }`.
+ * A missing or refused API key keeps its own message, whatever the overrides say.
  */
 export function getErrorMessage(error, overrides = {}) {
   const apiError = toApiError(error);
+  if (apiError.needsApiKey) return apiError.message;
   return overrides[apiError.status] ?? apiError.message;
 }
 

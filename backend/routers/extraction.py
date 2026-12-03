@@ -6,19 +6,19 @@ Endpoints for AI-powered data extraction from documents.
 
 import logging
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from db.connection import get_database
-from security import AI_LIMIT, limiter
+from security import AI_LIMIT, APIKeyRoute, limiter, require_api_key
 from services.claim_service import save_extraction
 from services.extraction_service import extraction_service as extractor
 from services.tracing import store_usage, track_usage
 
 logger = logging.getLogger("intelliclaim.extraction")
-router = APIRouter()
+router = APIRouter(route_class=APIKeyRoute)
 
 
-@router.post("/extract/{document_id}")
+@router.post("/extract/{document_id}", dependencies=[Depends(require_api_key)])
 @limiter.limit(AI_LIMIT)
 async def extract_document(request: Request, document_id: str):
     """Run AI extraction on a document and create or update its claim.

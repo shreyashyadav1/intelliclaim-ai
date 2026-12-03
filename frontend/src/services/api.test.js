@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { mockApi } from '../test/mockApi';
 import { BATCH_VALIDATE_LIMIT, claimsApi, documentsApi, getErrorMessage, validationApi } from './api';
+import { forgetApiKey, saveApiKey } from './apiKey';
 
 async function rejectionOf(promise) {
   try {
@@ -72,6 +73,62 @@ describe('requests', () => {
     await claimsApi.list();
 
     expect(requests[0].headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('API keys', () => {
+  const KEY = 'saved-key-0123456789';
+
+  it('sends the saved key in X-API-Key with changes only, and none once it is forgotten', async () => {
+    const requests = mockApi({
+      'GET /claims': { data: { claims: [], total: 0 } },
+      'PUT /claims/clm-1': { data: { id: 'clm-1' } },
+      'DELETE /claims/clm-1': { data: {} },
+    });
+
+    await claimsApi.update('clm-1', { status: 'approved' });
+    saveApiKey(KEY);
+    await claimsApi.list();
+    await claimsApi.update('clm-1', { status: 'approved' });
+    await claimsApi.delete('clm-1');
+    forgetApiKey();
+    await claimsApi.update('clm-1', { status: 'approved' });
+
+    expect(requests.map((request) => `${request.method} ${request.headers.get('X-API-Key') ?? '-'}`)).toEqual([
+      'PUT -', 'GET -', `PUT ${KEY}`, `DELETE ${KEY}`, 'PUT -',
+    ]);
+    expect(sessionStorage.getItem('intelliclaim.apiKey')).toBeNull();
+  });
+
+  it('fails at once with its own message when no prompt is mounted to ask for a key', async () => {
+    const requests = mockApi({
+      'PUT /claims/clm-1': { status: 401, data: { detail: 'Send an API key.', code: 'api_key_missing' } },
+    });
+
+    const error = await rejectionOf(claimsApi.update('clm-1', { status: 'approved' }));
+
+    expect(error).toMatchObject({ status: 401, code: 'api_key_missing', needsApiKey: true });
+    expect(getErrorMessage(error, { 401: 'Changing a claim is disabled on the public demo.' }))
+      .toBe('This change needs an API key.');
+    expect(requests).toHaveLength(1);
+  });
+
+  it('keeps the key out of the error a failed request leaves behind', async () => {
+    const sent = [];
+    mockApi({
+      'POST /validate/clm-1': ({ headers }) => {
+        sent.push(headers.get('X-API-Key'));
+        return { status: 500, data: { detail: 'Internal server error' } };
+      },
+    });
+    saveApiKey(KEY);
+
+    const error = await rejectionOf(validationApi.validate('clm-1'));
+
+    expect(sent).toEqual([KEY]);
+    expect(error.status).toBe(500);
+    expect(error.cause.config.headers.get('X-API-Key')).toBe('[redacted]');
+    expect(JSON.stringify(error.cause)).not.toContain(KEY);
   });
 });
 

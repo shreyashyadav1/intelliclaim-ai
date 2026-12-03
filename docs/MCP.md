@@ -13,7 +13,9 @@ All four tools are read-only (`readOnlyHint: true`).
 | `list_flagged_claims` | `limit` (1–50, default 10) | Claims flagged or at medium/high risk, highest score first, with the flag threshold | No |
 | `validate_claim` | `claim` (id or claim number) | Risk score, level and every flag with its severity and origin (`rule` or `ai`) | Optional: without one the AI review is skipped and `ai_review.status` is `not_configured` |
 
-`validate_claim` never writes. To store a validation result, use `POST /api/validate/{claim_id}`.
+`validate_claim` never writes. To store a validation result, use `POST /api/validate/{claim_id}`. No tool writes anything, which a test enforces by failing on any database or search-index write made while the tools run.
+
+The API's `API_KEYS` do not cover this server: it is a separate process with read-only tools, and its Streamable HTTP transport has no authentication, so it listens on 127.0.0.1 unless you pass `--host`.
 
 Errors (an unknown claim, an index built with another embedding model, a failing AI provider) come back as tool errors with a readable message.
 

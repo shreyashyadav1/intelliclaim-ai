@@ -11,13 +11,13 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, StringConstraints
 
 from db.connection import get_database
-from security import BULK_LIMIT, SEARCH_LIMIT, WRITE_LIMIT, limiter, require_admin_key
+from security import BULK_LIMIT, SEARCH_LIMIT, WRITE_LIMIT, APIKeyRoute, limiter, require_admin_key, require_api_key
 from services.llm import LLMError
 from services.rag_errors import IncompatibleIndexError
 from services.rag_service import rag_service
 
 logger = logging.getLogger("intelliclaim.rag")
-router = APIRouter()
+router = APIRouter(route_class=APIKeyRoute)
 
 MAX_QUESTION_LENGTH = 1000
 
@@ -63,7 +63,7 @@ async def rag_query(request: Request, payload: QueryRequest):
     return await rag_service.query(payload.question, top_k=payload.top_k)
 
 
-@router.post("/rag/index/{document_id}")
+@router.post("/rag/index/{document_id}", dependencies=[Depends(require_api_key)])
 @limiter.limit(WRITE_LIMIT)
 async def index_document(request: Request, document_id: str):
     """Index a single document for RAG search."""
@@ -85,7 +85,7 @@ async def index_document(request: Request, document_id: str):
     return {"success": chunks > 0, "document_id": document_id, "chunks_indexed": chunks}
 
 
-@router.post("/rag/index-all", dependencies=[Depends(require_admin_key)])
+@router.post("/rag/index-all", dependencies=[Depends(require_api_key), Depends(require_admin_key)])
 @limiter.limit(BULK_LIMIT)
 async def index_all_documents(request: Request):
     """Rebuild the search index from every processed document.
