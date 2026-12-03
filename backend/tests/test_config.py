@@ -50,6 +50,62 @@ def test_blank_api_keys_count_as_unset(monkeypatch):
     assert settings.has_openai_key is False
 
 
+KEY_A = "key-aaaaaaaaaaaaaaaa"
+KEY_B = "key-bbbbbbbbbbbbbbbb"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("", []),
+        ("  ", []),
+        (KEY_A, [KEY_A]),
+        (f" {KEY_A} , {KEY_B},", [KEY_A, KEY_B]),
+        (f'["{KEY_A}", "{KEY_B}"]', [KEY_A, KEY_B]),
+        (f"{KEY_A},{KEY_A}", [KEY_A]),
+    ],
+)
+def test_api_keys_accepts_csv_and_json(monkeypatch, raw, expected):
+    monkeypatch.setenv("API_KEYS", raw)
+    settings = _settings()
+    assert [key.get_secret_value() for key in settings.API_KEYS] == expected
+    assert settings.api_keys_enabled is bool(expected)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "too-short-key",
+        "a key with spaces in it",
+        "k\u00e9y-aaaaaaaaaaaaaaaa",
+        f"{KEY_A},tab\there-aaaaaaaaaaaa",
+        f'["{KEY_A}"',
+    ],
+)
+def test_api_keys_rejects_weak_or_unsendable_keys_without_echoing_them(monkeypatch, raw):
+    monkeypatch.setenv("API_KEYS", raw)
+    with pytest.raises(ValidationError) as error:
+        _settings()
+    message = str(error.value)
+    assert "API_KEYS" in message
+    for key in raw.strip('[]"').split(","):
+        assert key not in message
+
+
+def test_api_keys_are_masked_in_the_settings_repr(monkeypatch):
+    monkeypatch.setenv("API_KEYS", KEY_A)
+    assert KEY_A not in repr(_settings())
+
+
+def test_settings_errors_never_echo_the_value(monkeypatch):
+    """Settings hold secrets, so pydantic is told not to print the rejected input."""
+    monkeypatch.setenv("LLM_MAX_RETRIES", "s3cr3t-value")
+    with pytest.raises(ValidationError) as error:
+        _settings()
+    assert "LLM_MAX_RETRIES" in str(error.value)
+    assert "s3cr3t-value" not in str(error.value)
+
+
 @pytest.mark.parametrize("value", ["0", "-5", "60", "75"])
 def test_risk_flag_threshold_must_sit_between_zero_and_high_risk(monkeypatch, value):
     monkeypatch.setenv("RISK_FLAG_THRESHOLD", value)

@@ -7,6 +7,8 @@ python-multipart==0.0.32
 python-dotenv==1.2.2
 httpx==0.28.1
 slowapi==0.1.10
+# slowapi's limits library, which security.py also uses directly to count wrong API keys.
+limits==5.8.0
 
 # MCP server (mcp_server.py) exposing claims and document search as tools.
 mcp==2.3.0

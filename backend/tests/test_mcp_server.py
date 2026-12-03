@@ -6,6 +6,7 @@ so no test reaches a real model.
 
 import pytest
 from mcp import Client
+from motor.motor_asyncio import AsyncIOMotorCollection
 
 import db.connection as db_conn
 from mcp_server import mcp
@@ -176,3 +177,52 @@ async def test_search_documents_marks_the_context_passages_added_around_a_match(
     assert context["page"] == 1
     assert context["neighbor_of"] == match["chunk_id"]
     assert "2026-04-27" in context["text"]
+
+
+# --- No writes ---------------------------------------------------------------------
+
+_MOTOR_WRITES = (
+    "insert_one",
+    "insert_many",
+    "update_one",
+    "update_many",
+    "replace_one",
+    "delete_one",
+    "delete_many",
+    "find_one_and_update",
+    "find_one_and_replace",
+    "find_one_and_delete",
+    "bulk_write",
+)
+_INDEX_WRITES = ("index_document", "delete_document", "reset_index")
+
+
+async def test_no_tool_writes_to_the_database_or_the_search_index(client, test_db, monkeypatch, fake_groq):
+    """Read-only in what the tools do, not only in their annotations: here every write path fails the test.
+
+    validate_claim gets a real (fake) provider reply, the path on which the API's
+    route goes on to store the score and the AI spend.
+    """
+    await _index_test_documents(test_db)
+    fake_groq.respond({"risk_flags": [], "ai_risk_score": 10, "summary": "Looks consistent."})
+    writes = []
+
+    def forbid(target, name):
+        def write(*args, **kwargs):
+            writes.append(name)
+            raise AssertionError(f"An MCP tool called {name}")
+
+        monkeypatch.setattr(target, name, write)
+
+    for name in _MOTOR_WRITES:
+        forbid(AsyncIOMotorCollection, name)
+    for name in _INDEX_WRITES:
+        forbid(rag_service, name)
+
+    await _call(client, "search_documents", query="Type 2 Diabetes at Metro General")
+    await _call(client, "get_claim", claim="CLM-001")
+    await _call(client, "list_flagged_claims")
+    validated = await _call(client, "validate_claim", claim="claim-test-001")
+
+    assert validated["ai_review"]["status"] == "completed"
+    assert writes == []

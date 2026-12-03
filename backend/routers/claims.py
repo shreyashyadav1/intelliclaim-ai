@@ -12,12 +12,12 @@ from pymongo.errors import DuplicateKeyError
 
 from db.connection import get_database
 from models.claim import ClaimUpdate
-from security import WRITE_LIMIT, limiter, require_admin_key
+from security import WRITE_LIMIT, APIKeyRoute, limiter, require_admin_key, require_api_key
 from services.claim_service import ClaimChangedError, detach_claim_documents, save_corrections
 from services.risk_levels import RISK_LEVELS, risk_score_condition
 
 logger = logging.getLogger("intelliclaim.claims")
-router = APIRouter()
+router = APIRouter(route_class=APIKeyRoute)
 
 _SEARCH_FIELDS = ("claim_number", "policy_number", "patient_name", "diagnosis")
 
@@ -69,7 +69,7 @@ async def get_claim(claim_id: str):
     return claim
 
 
-@router.put("/claims/{claim_id}")
+@router.put("/claims/{claim_id}", dependencies=[Depends(require_api_key)])
 @limiter.limit(WRITE_LIMIT)
 async def update_claim(request: Request, claim_id: str, updates: ClaimUpdate):
     """Set a claim's status, correct its fields, or both, and return the stored claim.
@@ -107,7 +107,7 @@ async def update_claim(request: Request, claim_id: str, updates: ClaimUpdate):
     return stored
 
 
-@router.delete("/claims/{claim_id}", dependencies=[Depends(require_admin_key)])
+@router.delete("/claims/{claim_id}", dependencies=[Depends(require_api_key), Depends(require_admin_key)])
 @limiter.limit(WRITE_LIMIT)
 async def delete_claim(request: Request, claim_id: str):
     """Delete a claim and unlink its documents (the documents themselves are kept)."""

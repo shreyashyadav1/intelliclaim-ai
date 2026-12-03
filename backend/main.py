@@ -18,7 +18,15 @@ from config import HEALTH_CHECK_PARAMS, settings
 from db.connection import close_db, connect_db, ping_database
 from middleware import BodySizeLimitMiddleware, SecurityHeadersMiddleware, UnhandledErrorMiddleware
 from routers import analytics, claims, documents, extraction, rag, validation
-from security import PROVIDER_CHECK_LIMIT, limiter, rate_limit_exceeded_handler, require_admin_key
+from security import (
+    PROVIDER_CHECK_LIMIT,
+    APIKeyError,
+    api_key_error_handler,
+    limiter,
+    log_api_key_mode,
+    rate_limit_exceeded_handler,
+    require_admin_key,
+)
 from services import llm
 from services.rag_errors import IncompatibleIndexError
 from services.tracing import TRACE_ID_HEADER, TracingMiddleware, configure_tracing, shutdown_tracing
@@ -37,6 +45,7 @@ HEALTH_DB_TIMEOUT_SECONDS = 2.0
 async def lifespan(app: FastAPI):
     """Application startup and shutdown lifecycle."""
     logger.info("Starting IntelliClaim AI API...")
+    log_api_key_mode()
     configure_tracing(APP_VERSION)
     await connect_db()
     logger.info("Database connected successfully.")
@@ -60,6 +69,7 @@ app = FastAPI(
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+app.add_exception_handler(APIKeyError, api_key_error_handler)
 
 # Middleware added last runs first: CORS wraps everything, so error responses
 # produced further in (including unexpected 500s) still carry CORS headers.
