@@ -184,13 +184,14 @@ are rendered on demand. Full method, per-style tables and caveats: [backend/eval
 Headline results (each comes from a dated run in the table below). The main set is in-sample: the keyword lists, the
 extraction prompt fix, both retrieval fixes and the risk threshold were chosen after looking at its results. The
 [held-out set](backend/evals/README.md#held-out-set), 30 documents and 114 questions written from different templates,
-was not used to choose anything.
+was not used to choose anything until run I's extraction misses prompted the field descriptions in the Groq prompt
+(`1015fde`). Its extraction figure below comes from before that fix; for extraction the set is in-sample since.
 
 | Suite | What is measured | Main set (in-sample) | Held-out set |
 |---|---|---|---|
 | Retrieval | Source document in the top 5 (main: 216 questions; held-out: 108) | 0.653 vector, 0.907 hybrid (A), **1.000** with exact document numbers (E) | **0.935** with the default, hybrid with exact document numbers (H) |
 | RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.898 (97 of 108)** (J to O), 0.926 counting the 3 blood-pressure answers written in words; citation precision 0.980 |
-| Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / **0.986** after (60 PDFs) | 0.952 / 0.943 / **0.947** (I, 30 PDFs) |
+| Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / 0.986 after (60 PDFs); 1.000 / 0.996 / **0.998** with the field descriptions (P), the same as `master` without them that day (Q) | 0.952 / 0.943 / **0.947** (I, 30 PDFs, before the field-description fix; an in-sample re-run after it, R, is under Extraction below) |
 | OCR | Character error rate on 72 scanned pages | **0.0005** mean with Tesseract; text layers read exactly | not run (needs Tesseract) |
 | Classification | Keyword-rule accuracy (main: 60 documents; held-out: 30) | **1.000** | **0.767** (H) |
 | Risk | PR-AUC over 206 claims, 86 with anomalies | **0.805** rules only, **0.883** with the LLM review (F) | not measured (the held-out set has no claims) |
@@ -208,6 +209,8 @@ was not used to choose anything.
 | H | retrieval and classification on the held-out set | 2026-11-28 | `a1128bb` | macOS arm64, Python 3.13 |
 | I | extraction on the held-out set, 30 text-layer PDFs | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
 | J to O | RAG answers on the held-out set, all 114 questions in six slices | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
+| P, Q | extraction on 60 text-layer PDFs, with the field descriptions and on `master` without them | 2026-12-03 | `1015fde`, `19b96d3` | macOS arm64, Groq free tier |
+| R | extraction on the held-out set after the field-description fix (in-sample) | 2026-12-03 | `1015fde` | macOS arm64, Groq free tier |
 
 Reproduce from `backend/` with the development requirements installed:
 
@@ -258,12 +261,27 @@ a document with no fields):
 | Run | Micro precision / recall / F1 | All 11 fields exact | Failed requests | Cost per document |
 |---|---|---|---|---|
 | 2026-11-02, `67727d9` | 1.000 / 0.912 / 0.954 | 0.700 | 10 | $0.00017 |
-| 2026-11-03, `98533fc` | 1.000 / 0.973 / **0.986** | 0.900 | 1 | $0.00019 |
+| 2026-11-03, `98533fc` | 1.000 / 0.973 / 0.986 | 0.900 | 1 | $0.00019 |
+| 2026-12-03, `19b96d3` (Q: `master`, without the field descriptions) | 1.000 / 0.996 / 0.998 | 0.900 | 0 | $0.00019 |
+| 2026-12-03, `1015fde` (P: with the field descriptions) | 1.000 / 0.996 / **0.998** | 0.933 | 0 | $0.00020 |
 
 In the first run the model returned `{}` for 7 of the 12 policy summaries ("This is policy document, not claim")
 because the prompt described every upload as a claim; `98533fc` names the document types. The fix was written after
 seeing those failures, so the second run is not an independent test. The scanned variants have not been run yet:
 they need Tesseract on the machine running the suite.
+
+The Groq prompt named the eleven fields without the descriptions the OpenAI tool sends; the held-out run I found it,
+and `1015fde` sends Groq the same descriptions. On the main set that changes nothing the lenient comparison counts:
+with and without it, the model found 442 of the 444 values and added none (one of the 442 with the descriptions is an
+address with a wrong house number, which the lenient comparison accepts). Two more documents had all 11 fields exact
+(56 against 54), but 12 values changed between the two runs in both directions, so one run each cannot separate that
+from sampling. Main-set documents print almost every field after a label ("Policy number:", "Provider ID:"), so this
+is a check that nothing regressed, not evidence that the fix helps. The failures it targets are on the held-out set,
+which is in-sample for extraction from then on. Re-run there (R, in-sample), the descriptions stop member IDs landing
+in `provider_id` and find every diagnosis written in a sentence, but 19 of the 30 documents come back with no policy
+number (5 errors before), because the plan's number is printed as a member ID: precision 0.952 to 0.989, recall 0.943
+to 0.867, F1 0.947 to 0.924. Widening the `policy_number` description would be the next step, and it needs new
+held-out documents to measure.
 
 **OCR** (runs B and C, identical): 72 pages, scans rasterised at 200 dpi with rotation, blur and noise.
 
@@ -296,9 +314,11 @@ clean claims over the threshold: at 15, precision 0.670, recall 0.895 and F1 0.7
 of 83.
 
 **Bugs the LLM runs found**, each fixed and then re-measured: the policy summaries extracted as `{}` (`98533fc`);
-gpt-oss citing excerpts as `【1】`, which the parser did not read, so answers showed no sources (`9724486`); and Groq
+gpt-oss citing excerpts as `【1】`, which the parser did not read, so answers showed no sources (`9724486`); Groq
 JSON-mode replies that failed validation (HTTP 400) and were never retried, so validating that claim failed
-(`56b6e21`).
+(`56b6e21`); and a Groq extraction prompt that named the eleven fields without the descriptions the OpenAI tool
+sends, found on the held-out set (`1015fde`; re-measured there in-sample, it trades member IDs filed as provider IDs
+for policy numbers left empty).
 
 ## Tech stack
 
@@ -468,9 +488,9 @@ service, and an offline-evals job that runs the offline suites on the main set a
   retrieval fixes were tuned on the same sets, so the 1.000 figures describe this dataset, not real uploads. Each LLM
   suite ran once on Groq's free tier, extraction from scanned PDFs has not been measured, and the LLM review's weight
   in the risk score is uncalibrated. On 30 held-out documents written from different templates, hybrid recall@5 is
-  0.935 and keyword classification accuracy 0.767 (run H, 2026-11-28), extraction field F1 0.947 (run I, 2026-11-29)
-  and answer accuracy 0.898 on its 108 answerable questions (runs J to O, 2026-11-29): see
-  [Held-out set](backend/evals/README.md#held-out-set).
+  0.935 and keyword classification accuracy 0.767 (run H, 2026-11-28), extraction field F1 0.947 (run I, 2026-11-29,
+  before the field-description fix it prompted) and answer accuracy 0.898 on its 108 answerable questions (runs J to
+  O, 2026-11-29): see [Held-out set](backend/evals/README.md#held-out-set).
 - **Rule gaps** found by the risk evaluation: fuzzy name matching for duplicates, cost outliers relative to the usual
   price of a procedure, and service dates after discharge. The LLM review covers some of them at the cost of more
   false positives.

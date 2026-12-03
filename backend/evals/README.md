@@ -467,6 +467,92 @@ latencies are only indicative. On the held-out set, the prompt from
 `98533fc` reaches micro F1 0.947 (run I, [Extraction on the held-out
 set](#extraction-on-the-held-out-set)).
 
+#### Field descriptions in the Groq prompt (runs P and Q)
+
+| Run | Command (from `backend/`) | Date (UTC) | Commit | Platform |
+|---|---|---|---|---|
+| P | `python -m evals.run --suite extraction --output-dir evals/results/20261203-extraction-fielddesc` | 2026-12-03 08:04 | `1015fde` | macOS 27.2.1 arm64, Python 3.13.14 |
+| Q | `python -m evals.run --suite extraction --output-dir evals/results/20261203-extraction-master` | 2026-12-03 08:13 | `19b96d3` | macOS 27.2.1 arm64, Python 3.13.14 |
+
+Until `1015fde`, the Groq request named the eleven keys without saying what
+they mean: the descriptions ("Healthcare provider NPI or ID" for
+`provider_id`, for example) were only in the OpenAI tool definition. Run I on
+the held-out set brought this up ([Extraction on the held-out
+set](#extraction-on-the-held-out-set)). `1015fde` builds the OpenAI tool and
+the Groq prompt from one table of descriptions, and the Groq prompt now lists
+every key with its description. The descriptions are the existing ones, word
+for word, and the OpenAI request is byte for byte the same as before.
+
+P measures the fix. Q runs `master` without it, nine minutes later, as a
+same-day baseline: a month separates P from the 11-03 run, and Groq can change
+the model behind a name. Both ran on a clean tree with the settings above (60
+text-layer PDFs, JSON mode, temperature 0, `GROQ_REASONING_EFFORT` `low`,
+free tier).
+
+| Metric | 11-03, `98533fc` | Q, `master` | P, with the descriptions |
+|---|---|---|---|
+| Micro precision / recall / F1 | 1.000 / 0.973 / 0.986 | 1.000 / 0.996 / 0.998 | 1.000 / 0.996 / **0.998** |
+| Expected values missed (of 444) | 12 | 2 | 2 |
+| All 11 fields exact | 0.900 | 0.900 (54 / 60) | 0.933 (56 / 60) |
+| Failed requests | 1 | 0 | 0 |
+| Latency p50 / p95 | 821 ms / 21.4 s | 2.5 s / 6.0 s | 3.7 s / 6.4 s |
+| Prompt + completion tokens per document | not recorded | 497 + 194 | 613 + 177 |
+| Cost per document | $0.00019 | $0.00019 | $0.00020 |
+
+Per field, where Q and P differ (lenient recall / strict exact match).
+Precision is 1.000 for every field in both runs, and the other eight fields
+are 1.000 / 1.000 in both:
+
+| Field | Q, `master` | P, with the descriptions | What changed |
+|---|---|---|---|
+| `diagnosis` | 1.000 / 0.933 | 1.000 / 0.950 | 4 diagnoses gained their ICD-10 code ("Acute appendicitis (K35.80)"); 3 others came back code first ("E11.9 Type 2 diabetes mellitus without complications") |
+| `hospital_name` | 1.000 / 1.000 | 0.979 / 0.983 | one medical report (`doc-045`) came back without the clinic's name and address, which its header prints without a label |
+| `hospital_address` | 0.958 / 0.967 | 0.979 / 0.967 | the 2 addresses Q missed were found and `doc-045`'s was lost; `doc-005`'s came back as 8605 for 8606 Emily Mews |
+
+What this shows:
+
+- On the main set the descriptions change nothing the lenient comparison
+  counts: both runs found 442 of the 444 values and added none, and only
+  which 2 were missed moved. Exact match is two documents higher with the
+  descriptions, but 12 values on 10 documents changed between the runs, in
+  both directions. With one run each of a model that is not deterministic,
+  that gain cannot be told apart from sampling.
+- The main set cannot show the benefit. Main-set documents print every field
+  except the hospital's name and address after a label ("Policy number:",
+  "Provider ID:", "Diagnosis:"), so the key names are enough, and none of run
+  I's failures (a member ID with no policy label, a diagnosis inside a
+  sentence, a letter dated after the stay) happens here. P is a check that
+  nothing regressed. The failures the fix targets are on the held-out set,
+  where any test of it is now in-sample: in run R below, the descriptions
+  remove most of them but leave 19 of 30 policy numbers empty.
+- Q sends the same prompt as the 11-03 run and scores higher, with no failed
+  request; the 11-03 run lost one document to a request timeout, which counts
+  every field of that document as missed. Its per-document results were not
+  kept, so its misses cannot be compared one by one.
+- The lenient address comparison accepted `doc-005`'s wrong house number
+  (8605 for 8606), so P's recall counts one wrong value as found. Q copied it
+  correctly. Strict exact match catches it.
+
+Code that differs between the 11-03 run and Q, on the extraction path, its
+scoring or its dependencies: JSON-validation retries (`56b6e21`, not
+triggered in P or Q), request tracing (`7313eb2`, which wraps the client and
+leaves the request as it was), the validation helpers moved into functions
+(`c5d8352`, same behaviour), `--offset` (`3082ef1`; without it the suite
+takes the same 60 documents) and the held-out set with a render directory
+per dataset (`22a2196`, `92f2c96`, `a1128bb`; the main set's ground truth is
+unchanged, and its text layer still reads back exactly). `99b6022` changed
+the rag-answer matcher only. `groq` 0.37.1, `langchain-groq` 1.1.3 and
+PyMuPDF 1.27.2.3 are pinned as they were at `98533fc`; the updates since
+(fastembed, Pillow, nltk, OpenTelemetry, `mcp`) are not on this path. P
+differs from Q only in `1015fde`.
+
+Caveats: one run each, nine minutes apart; latency includes the Groq SDK's
+waits on the free tier's 8,000 tokens-per-minute limit (each run also logged
+3 refusals that the harness retried after 10 s), so it is not comparable with
+the 11-03 figures; the 116 extra prompt tokens per document are the
+descriptions. P used 47,442 tokens and Q 41,472, of the free tier's 200,000
+a day; neither met the daily limit.
+
 ### RAG answers
 
 All 228 questions (216 answerable, 12 unanswerable), Groq
@@ -617,6 +703,15 @@ The results above are in-sample for three choices: the keyword lists
 chunks (`ee740c1`) were all designed after looking at failures on the main
 set. The held-out set measures the same suites on documents and questions
 that none of them has seen.
+
+For extraction it is no longer held out. The field descriptions in the Groq
+prompt (`1015fde`, [runs P and Q](#field-descriptions-in-the-groq-prompt-runs-p-and-q))
+were added because of run I's misses on this set, so run I is the last
+out-of-sample extraction figure, and it measures the prompt before that fix.
+An extraction run on this set with the fix in place is in-sample (run R
+below), and measuring extraction out of sample again needs a new held-out
+set. Retrieval, classification and the RAG answers are unaffected: nothing
+was changed because of their held-out results.
 
 ### What it contains
 
@@ -872,7 +967,10 @@ documents; from run I's per-document rows):
   related, but not tested, because testing it means changing the prompt: the
   Groq request names the eleven keys without describing them. The
   descriptions (`provider_id`: "Healthcare provider NPI or ID") are only in
-  the OpenAI tool definition in `services/extraction_service.py`.
+  the OpenAI tool definition in `services/extraction_service.py`. Since
+  `1015fde` the Groq prompt carries them too; that change was made because of
+  this run (see [runs P and Q](#field-descriptions-in-the-groq-prompt-runs-p-and-q)
+  and, in-sample, [run R](#after-the-field-description-fix-run-r-in-sample)).
 - *A diagnosis inside a sentence* (4 missing). The billing letter gives it
   only in prose ("... treated you for cerebral infarction, unspecified
   (I63.9)"), and 4 of the 6 came back without one. The consultation and
@@ -911,6 +1009,77 @@ value moves recall by about 0.005; the latencies are indicative only (the
 machine was shared with other jobs, and the timed call includes the Groq
 SDK's own wait after a rate-limit reply); cost uses $0.15 / $0.60 per million
 input / output tokens.
+
+#### After the field-description fix (run R, in-sample)
+
+| Run | Command (from `backend/`) | Date (UTC) | Commit | Platform |
+|---|---|---|---|---|
+| R | `python -m evals.run --dataset heldout --suite extraction --output-dir evals/results/20261203-heldout-extraction-fielddesc` | 2026-12-03 10:30 | `1015fde` | macOS 27.2.1 arm64, Python 3.13.14 |
+
+**R is a re-run after a fix informed by this set, not a held-out score.**
+`1015fde` was made because of run I's misses, so R shows what the field
+descriptions do to those misses on the documents that prompted them, and
+nothing about documents the fix was not designed around. Same settings and
+text-layer PDFs as run I, on a clean tree.
+
+| Metric | I, `c5d8352` (held out) | R, `1015fde` (in-sample) |
+|---|---|---|
+| Micro precision / recall / F1 | 0.952 / 0.943 / 0.947 | 0.989 / 0.867 / 0.924 |
+| Wrong or extra values / expected values missed (of 210) | 10 / 12 | 2 / 28 |
+| All 11 fields exact | 0.200 (6 / 30) | 0.067 (2 / 30) |
+| All 11 fields right with the lenient comparison | 0.633 (19 / 30) | 0.267 (8 / 30) |
+| Failed requests | 0 | 0 |
+| Prompt + completion tokens per document | 549 + 235 | 665 + 211 |
+| Cost per document | $0.00022 | $0.00023 |
+
+Fields below 1.000 precision or recall in either run (precision / recall /
+exact match):
+
+| Field | I | R |
+|---|---|---|
+| `policy_number` | 0.962 / 0.833 / 0.833 | 1.000 / **0.367** / 0.367 |
+| `diagnosis` | 1.000 / 0.833 / 0.367 | 1.000 / 1.000 / 0.433 |
+| `hospital_address` | 1.000 / 0.917 / 0.933 | 1.000 / 0.875 / 0.900 |
+| `provider_id` | 0.667 / 1.000 / 0.800 | 0.923 / 1.000 / 0.967 |
+| `date_of_service` | 0.850 / 0.944 / 0.867 | 0.923 / 0.667 / 0.767 |
+
+Run I's misses, with the descriptions (from R's per-document rows):
+
+- *Member IDs filed as `provider_id`*: none (6 in run I). R's one extra
+  provider ID is a doctor's name from a billing letter's prose ("Dr. Timothy
+  Doyle", `ho-025`).
+- *Diagnoses inside a sentence*: all found (4 missed in run I).
+- *A discharge letter's date as the date of service*: 1 of the 3 letters
+  (`ho-008`), against all 3 in run I.
+- *But the member ID is now left out of `policy_number` as well*: 19 of the
+  30 documents come back without it (5 errors in run I). Only the SOAP notes
+  keep all three; no itemized statement, plan letter or consultation letter
+  keeps one. The description reads "Insurance policy number (e.g.
+  POL-2024-78901)", and the held-out documents print the plan's number as
+  "Member ID", "member ID", "member" or "ID"; without the descriptions the
+  model filed it as the policy number on 25 documents.
+- *Date of service on billed stays*: 4 itemized statements and 2 billing
+  letters come back without one (1 in run I). Their ground truth gives the
+  first day of the stay, which R does return, as the admission date.
+- *Itemized statements* still lose the address printed after "Patient
+  Financial Services |": 3 (both Moonrake Point Hospital statements, as in
+  run I, and one from Hollyvane Medical Center).
+
+So on the documents that prompted it, the fix trades wrong values for
+missing ones: precision 0.952 to 0.989, recall 0.943 to 0.867, F1 0.947 to
+0.924. A member ID in `provider_id` is a wrong value that nothing flags; an
+empty policy number shows on the claim page and can be corrected there, but
+the extraction has lost it. Widening the `policy_number` description to
+cover member IDs is the obvious next change, but it would be designed on
+this set's misses too, so only a new held-out set can measure it; it is not
+part of `1015fde`.
+
+Caveats: one run each of a model that is not deterministic, and R is
+in-sample; strict exact match also counts formatting, as in run I
+(code-first diagnoses, "HENDERSON, MARIA"); the latencies (p50 3.7 s, p95
+7.6 s) include the Groq SDK's waits on the 8,000 tokens-per-minute limit,
+and the harness retried one such refusal after 10 s. R used 26,268 tokens and
+met no daily limit.
 
 ### RAG answers on the held-out set
 
@@ -986,7 +1155,8 @@ request in runs J and K).
   for 0.935 of the questions instead of 1.000, and the keyword classifier
   labels 0.767 of the documents correctly instead of 1.000; each figure comes
   from one deterministic run (H). Extraction reaches field F1 0.947 instead
-  of 0.986 (I), and 0.898 of the answers are scored correct instead of 1.000
+  of 0.986 (I, before the field-description fix that run prompted), and 0.898
+  of the answers are scored correct instead of 1.000
   (J to O; 0.926 counting the 3 answers written in words); each of these
   comes from one run of a model
   that is not deterministic.
@@ -995,11 +1165,12 @@ request in runs J and K).
   a single template, so all three SOAP notes fail for one reason.
 - It is still synthetic and cleanly laid out, and every question still names
   a patient or a document number.
-- Do not tune on it. A change made in response to these misses (another
-  identifier shape, new keywords, other fusion weights, field descriptions in
-  the Groq extraction prompt, a matcher for blood pressure written in words)
-  needs a new held-out set to be measured; on this one its result would be
-  in-sample.
+- Do not tune on it. One change has been made because of these misses: the
+  field descriptions in the Groq extraction prompt (`1015fde`), so this set is
+  now in-sample for extraction (run R). Any other change made in response to
+  them (another identifier shape, new keywords, other fusion weights, a
+  matcher for blood pressure written in words) needs a new held-out set to be
+  measured; on this one its result would be in-sample.
 - Not run on it: the OCR suite and the scanned variants for extraction (this
   machine has no Tesseract).
 
