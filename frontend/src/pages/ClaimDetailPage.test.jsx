@@ -61,13 +61,13 @@ describe('ClaimDetailPage', () => {
   it('keeps the current status when an update is rejected', async () => {
     mockApi({
       'GET /claims/clm-1': { data: claim },
-      'PUT /claims/clm-1': { status: 401, data: { detail: 'Admin key required' } },
+      'PUT /claims/clm-1': { status: 401, data: { detail: 'Send an API key.', code: 'api_key_missing' } },
     });
     const { user } = renderClaim();
 
     await user.click(await screen.findByRole('button', { name: 'Approve' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Changing a claim status is disabled on the public demo.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('This change needs an API key.');
     expect(screen.getByText('pending')).toBeInTheDocument();
     expect(screen.queryByText('approved')).not.toBeInTheDocument();
   });

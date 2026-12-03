@@ -25,10 +25,7 @@ function ClaimDetailView({ id }) {
       claim.setData(updated);
       setStatusUpdate({ pending: null, error: null });
     } catch (err) {
-      setStatusUpdate({
-        pending: null,
-        error: getErrorMessage(err, { 401: 'Changing a claim status is disabled on the public demo.' }),
-      });
+      setStatusUpdate({ pending: null, error: getErrorMessage(err) });
     }
   };
 
@@ -40,11 +37,7 @@ function ClaimDetailView({ id }) {
       claim.setData(updated);
       setFieldEdit({ ...IDLE_EDIT, savedKey: key });
     } catch (err) {
-      setFieldEdit({
-        ...IDLE_EDIT,
-        key,
-        error: getErrorMessage(err, { 401: 'Correcting claim fields is disabled on the public demo.' }),
-      });
+      setFieldEdit({ ...IDLE_EDIT, key, error: getErrorMessage(err) });
     }
   };
 

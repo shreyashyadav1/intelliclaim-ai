@@ -15,8 +15,9 @@
 /* Environment strip: says that the workspace is synthetic demo data. */
 .demo-note {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   padding: 6px var(--page-gutter);
   border-bottom: 1px dashed var(--rule-strong);
   background: var(--desk-raised);
@@ -28,4 +29,11 @@
 
 .demo-note svg {
   flex-shrink: 0;
+}
+
+/* Fills the strip's first line, wrapping inside it, so only an API key status
+   (ApiKeyStatus) can move to a line of its own. */
+.demo-note-text {
+  flex: 1 1 0;
+  min-width: 0;
 }

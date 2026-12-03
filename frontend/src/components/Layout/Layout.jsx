@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import PageErrorBoundary from './PageErrorBoundary';
+import ApiKeyPrompt from '../Shared/ApiKeyPrompt';
 import DemoDataNote from '../Shared/DemoDataNote';
 import OfflineBanner from '../Shared/OfflineBanner';
 import './Layout.css';
@@ -18,6 +19,7 @@ export default function Layout() {
           <Outlet />
         </PageErrorBoundary>
       </main>
+      <ApiKeyPrompt />
     </div>
   );
 }
