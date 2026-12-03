@@ -11,6 +11,7 @@ import logging
 import pytest
 
 from config import EXTRACTION_PARAMS, settings
+from models.extraction import CLAIM_FIELDS
 from services import llm
 
 FULL_EXTRACTION = {
@@ -123,6 +124,30 @@ async def test_prompt_asks_for_fields_on_policy_documents_too(async_client, fake
     assert response.status_code == 200
     system = fake_groq.calls[0]["messages"][0]["content"]
     assert "policy document" in system and "policyholder" in system
+
+
+async def test_groq_prompt_describes_each_field_as_the_openai_tool_does(async_client, fake_groq, monkeypatch):
+    # Groq's JSON mode has no schema. Its prompt used to name the eleven keys without
+    # the descriptions the OpenAI tool carries, and on held-out documents the model
+    # filed a plan's member ID as provider_id (backend/evals/README.md, run I).
+    openai_tools = []
+
+    async def _openai_down(messages, params, tool):
+        openai_tools.append(tool)
+        raise llm.LLMProviderError()
+
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "test-openai-key")
+    monkeypatch.setattr(llm, "openai_tool_call", _openai_down)
+    fake_groq.respond(FULL_EXTRACTION)
+
+    response = await async_client.post("/api/extract/doc-test-001")
+
+    assert response.json()["source"] == "groq"
+    properties = openai_tools[0]["function"]["parameters"]["properties"]
+    assert list(properties) == list(CLAIM_FIELDS)
+    groq_prompt = fake_groq.calls[0]["messages"][0]["content"]
+    for name, schema in properties.items():
+        assert f"{name}: {schema['description']}" in groq_prompt
 
 
 # --- Output validation -----------------------------------------------------------------
