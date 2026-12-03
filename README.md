@@ -191,7 +191,7 @@ was not used to choose anything until run I's extraction misses prompted the fie
 |---|---|---|---|
 | Retrieval | Source document in the top 5 (main: 216 questions; held-out: 108) | 0.653 vector, 0.907 hybrid (A), **1.000** with exact document numbers (E) | **0.935** with the default, hybrid with exact document numbers (H) |
 | RAG answers | Correct answers through the API path, Groq `openai/gpt-oss-120b` | 0.879 (189 of 215) before the two retrieval fixes, **1.000 (216 of 216)** after; citation precision 1.000 | **0.898 (97 of 108)** (J to O), 0.926 counting the 3 blood-pressure answers written in words; citation precision 0.980 |
-| Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / 0.986 after (60 PDFs); 1.000 / 0.996 / **0.998** with the field descriptions (P), the same as `master` without them that day (Q) | 0.952 / 0.943 / **0.947** (I, 30 PDFs, before the field-description fix) |
+| Extraction | Field precision / recall / F1 on text PDFs, Groq | 1.000 / 0.912 / 0.954 before a prompt fix, 1.000 / 0.973 / 0.986 after (60 PDFs); 1.000 / 0.996 / **0.998** with the field descriptions (P), the same as `master` without them that day (Q) | 0.952 / 0.943 / **0.947** (I, 30 PDFs, before the field-description fix; an in-sample re-run after it, R, is under Extraction below) |
 | OCR | Character error rate on 72 scanned pages | **0.0005** mean with Tesseract; text layers read exactly | not run (needs Tesseract) |
 | Classification | Keyword-rule accuracy (main: 60 documents; held-out: 30) | **1.000** | **0.767** (H) |
 | Risk | PR-AUC over 206 claims, 86 with anomalies | **0.805** rules only, **0.883** with the LLM review (F) | not measured (the held-out set has no claims) |
@@ -210,6 +210,7 @@ was not used to choose anything until run I's extraction misses prompted the fie
 | I | extraction on the held-out set, 30 text-layer PDFs | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
 | J to O | RAG answers on the held-out set, all 114 questions in six slices | 2026-11-29 | `c5d8352` | macOS arm64, Groq free tier |
 | P, Q | extraction on 60 text-layer PDFs, with the field descriptions and on `master` without them | 2026-12-03 | `1015fde`, `19b96d3` | macOS arm64, Groq free tier |
+| R | extraction on the held-out set after the field-description fix (in-sample) | 2026-12-03 | `1015fde` | macOS arm64, Groq free tier |
 
 Reproduce from `backend/` with the development requirements installed:
 
@@ -275,8 +276,12 @@ with and without it, the model found 442 of the 444 values and added none (one o
 address with a wrong house number, which the lenient comparison accepts). Two more documents had all 11 fields exact
 (56 against 54), but 12 values changed between the two runs in both directions, so one run each cannot separate that
 from sampling. Main-set documents print almost every field after a label ("Policy number:", "Provider ID:"), so this
-is a check that nothing regressed, not evidence that the fix helps; the failures it targets are on the held-out set,
-which is in-sample for extraction from then on.
+is a check that nothing regressed, not evidence that the fix helps. The failures it targets are on the held-out set,
+which is in-sample for extraction from then on. Re-run there (R, in-sample), the descriptions stop member IDs landing
+in `provider_id` and find every diagnosis written in a sentence, but 19 of the 30 documents come back with no policy
+number (5 errors before), because the plan's number is printed as a member ID: precision 0.952 to 0.989, recall 0.943
+to 0.867, F1 0.947 to 0.924. Widening the `policy_number` description would be the next step, and it needs new
+held-out documents to measure.
 
 **OCR** (runs B and C, identical): 72 pages, scans rasterised at 200 dpi with rotation, blur and noise.
 
@@ -312,7 +317,8 @@ of 83.
 gpt-oss citing excerpts as `【1】`, which the parser did not read, so answers showed no sources (`9724486`); Groq
 JSON-mode replies that failed validation (HTTP 400) and were never retried, so validating that claim failed
 (`56b6e21`); and a Groq extraction prompt that named the eleven fields without the descriptions the OpenAI tool
-sends, found on the held-out set (`1015fde`).
+sends, found on the held-out set (`1015fde`; re-measured there in-sample, it trades member IDs filed as provider IDs
+for policy numbers left empty).
 
 ## Tech stack
 
