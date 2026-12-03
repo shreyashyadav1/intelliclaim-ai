@@ -285,6 +285,73 @@ async def test_reextraction_keeps_a_reviewers_corrections(async_client, test_db,
     assert set(claim["corrections"]) == {"patient_name", "claim_number"}
 
 
+async def test_reextraction_that_changes_a_value_marks_the_risk_score_stale(async_client, test_db, fake_groq):
+    """The stored score was calculated from the old values."""
+    fake_groq.respond({"claim_number": "CLM-001", "treatment_cost": "13,100"})
+
+    response = await async_client.post("/api/extract/doc-test-002")
+
+    assert response.status_code == 200
+    claim = await test_db.claims.find_one({"_id": "claim-test-001"})
+    assert claim["treatment_cost"] == 13100.0
+    assert claim["risk_score_stale"] is True
+    assert claim["risk_score"] == 5.0  # kept, not re-run
+
+
+async def test_reextraction_with_the_same_values_keeps_the_risk_score_current(async_client, test_db, fake_groq):
+    await test_db.claims.update_one({"_id": "claim-test-001"}, {"$set": {"risk_score_stale": False}})
+    fake_groq.respond({"claim_number": "CLM-001", "patient_name": "Jane Smith", "treatment_cost": 12800})
+
+    response = await async_client.post("/api/extract/doc-test-002")
+
+    assert response.status_code == 200
+    assert (await test_db.claims.find_one({"_id": "claim-test-001"}))["risk_score_stale"] is False
+
+
+async def test_another_document_that_fills_an_empty_field_marks_the_risk_score_stale(
+    async_client, test_db, fake_groq
+):
+    await test_db.claims.update_one({"_id": "claim-test-002"}, {"$set": {"hospital_address": None}})
+    await test_db.documents.insert_one({
+        "_id": "doc-test-003",
+        "extracted_text": "Claim Number: CLM-002. 1 Main St",
+        "claim_id": None,
+        "processing_status": "processed",
+    })
+    fake_groq.respond({"claim_number": "CLM-002", "hospital_address": "1 Main St"})
+
+    await async_client.post("/api/extract/doc-test-003")
+
+    claim = await test_db.claims.find_one({"_id": "claim-test-002"})
+    assert claim["hospital_address"] == "1 Main St"
+    assert claim["risk_score_stale"] is True
+
+
+async def test_another_document_that_fills_nothing_leaves_the_risk_score_alone(async_client, test_db, fake_groq):
+    await test_db.documents.insert_one({
+        "_id": "doc-test-003",
+        "extracted_text": "Claim Number: CLM-002. Invoice total $96,000",
+        "claim_id": None,
+        "processing_status": "processed",
+    })
+    fake_groq.respond({"claim_number": "CLM-002", "treatment_cost": 96000})  # field already set: not overwritten
+
+    await async_client.post("/api/extract/doc-test-003")
+
+    assert "risk_score_stale" not in await test_db.claims.find_one({"_id": "claim-test-002"})
+
+
+async def test_validation_after_a_reextraction_clears_the_stale_marker(async_client, test_db, fake_groq):
+    fake_groq.respond({"claim_number": "CLM-001", "treatment_cost": "13,100"})
+    await async_client.post("/api/extract/doc-test-002")
+    fake_groq.respond({"risk_flags": [], "ai_risk_score": 10, "summary": "Looks consistent."})
+
+    response = await async_client.post("/api/validate/claim-test-001")
+
+    assert response.status_code == 200
+    assert (await test_db.claims.find_one({"_id": "claim-test-001"}))["risk_score_stale"] is False
+
+
 async def test_another_document_does_not_refill_a_field_a_reviewer_cleared(async_client, test_db, fake_groq):
     await async_client.put("/api/claims/claim-test-002", json={"provider_id": None})
     await test_db.documents.insert_one({

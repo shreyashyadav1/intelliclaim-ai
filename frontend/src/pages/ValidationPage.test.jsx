@@ -28,6 +28,24 @@ describe('ValidationPage', () => {
     expect(await screen.findByText('Risk: 25')).toHaveStyle({ color: '#1e7546' });
   });
 
+  it('marks a flagged claim whose score is out of date', async () => {
+    mockApi({
+      'GET /validate/flagged': {
+        data: {
+          claims: [
+            { ...flaggedClaim, risk_score_stale: true },
+            { ...flaggedClaim, id: 'clm-2', claim_number: 'CLM-2026-00002' },
+          ],
+          total: 2,
+        },
+      },
+    });
+    renderWithRouter(<ValidationPage />);
+
+    expect((await screen.findByText('CLM-2026-00001')).closest('li')).toHaveTextContent('Outdated');
+    expect(screen.getByText('CLM-2026-00002').closest('li')).not.toHaveTextContent('Outdated');
+  });
+
   it('states the reported threshold when nothing is flagged', async () => {
     mockApi({ 'GET /validate/flagged': { data: { claims: [], total: 0, flag_threshold: 20 } } });
     renderWithRouter(<ValidationPage />);

@@ -502,10 +502,10 @@ Not protected, on purpose or for now:
 
 | Part | Command | Result (CI on `master`, 2026-11-29) |
 |---|---|---|
-| Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 688 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
+| Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 693 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
 | Backend lint | `ruff check .` | clean |
 | Offline evals | `python -m evals.run --suite offline --check-thresholds`, then `python -m evals.run --dataset heldout --suite retrieval --suite classification --check-thresholds` | all thresholds met, main set and held-out |
-| Frontend | `cd frontend && npm run lint && npm test && npm run build` | lint clean, 108 tests pass, build succeeds |
+| Frontend | `cd frontend && npm run lint && npm test && npm run build` | lint clean, 110 tests pass, build succeeds |
 
 Tests never call a real AI provider: provider clients are replaced by fakes, and a guard fails any test that tries to
 build a real one. The MCP tools are tested through an in-process MCP client, and tracing with an in-memory span
@@ -543,8 +543,9 @@ service, and an offline-evals job that runs the offline suites on the main set a
   false positives.
 - **Corrections are not attributed or rescored.** A reviewer can correct any field on the claim page, and the claim
   records the extracted value, the value replaced and the time (UTC), but not who made the change, because there are
-  no accounts. A correction marks the risk score stale instead of re-running validation, which can call the AI
-  provider and flag the claim; the score updates when someone validates the claim again.
+  no accounts. A correction, or a re-extraction or another document that changes a field, marks the risk score stale
+  instead of re-running validation, which can call the AI provider and flag the claim. The claims list, the validation
+  page and the claim page mark the score as outdated until someone validates the claim again.
 
 ## License
 

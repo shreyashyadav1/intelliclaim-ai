@@ -144,7 +144,7 @@ describe('ClaimDetailPage', () => {
     expect(within(cell).getByText('POL-2026-00002')).toBeInTheDocument();
     expect(within(cell).getByText('Corrected by a reviewer')).toBeInTheDocument();
     expect(within(cell).getByText('Extracted as POL-2026-00001')).toBeInTheDocument();
-    expect(screen.getByText(/This score does not include the latest corrections yet/)).toBeInTheDocument();
+    expect(screen.getByText(/fields changed after this score was calculated/)).toBeInTheDocument();
 
     // The document still highlights where the extracted value was found.
     await user.click(extracted);
@@ -199,7 +199,7 @@ describe('ClaimDetailPage', () => {
       expect(screen.getByRole('button', { name: 'Edit treatment cost' })).toHaveFocus();
       expect(screen.getByText('Treatment cost saved as $70,500.')).toBeInTheDocument();
       // The stored score was calculated before the correction.
-      expect(screen.getByText(/This score does not include the latest corrections yet/)).toBeInTheDocument();
+      expect(screen.getByText(/fields changed after this score was calculated/)).toBeInTheDocument();
     });
 
     it("shows the server's message next to the field and keeps the value typed", async () => {
