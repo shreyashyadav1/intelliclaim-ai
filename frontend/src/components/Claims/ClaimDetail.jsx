@@ -9,6 +9,7 @@ import { StatusBadge } from '../Shared/Badge';
 import Notice from '../Shared/Notice';
 import PageHeader from '../Shared/PageHeader';
 import RiskScale from '../Shared/RiskScale';
+import { STALE_SCORE_TEXT } from '../Shared/RiskValue';
 import FieldSheet from '../Trace/FieldSheet';
 import SourceDocument from '../Trace/SourceDocument';
 import { useTrace } from '../Trace/useTrace';
@@ -110,7 +111,7 @@ function RiskSection({ claim, validation }) {
       <RiskScale score={claim.risk_score} label="Risk score" />
       {claim.risk_score_stale && (
         <Notice tone="info">
-          This score does not include the latest corrections yet. Validate the claim to update it.
+          {STALE_SCORE_TEXT}
         </Notice>
       )}
 

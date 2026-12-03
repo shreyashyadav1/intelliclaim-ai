@@ -516,3 +516,11 @@
   margin: var(--space-4) auto 0;
   padding: 0 var(--page-gutter);
 }
+
+/* An outdated risk score: fields changed after it was calculated. */
+.risk-stale-tag {
+  align-self: center;
+  min-height: 18px;
+  padding: 0 6px;
+  font-weight: 500;
+}

@@ -176,12 +176,23 @@ async def _merge_into_claim(
 async def _apply_update(
     db: AsyncIOMotorDatabase, claim: dict[str, Any], updates: dict[str, Any], document_id: str, source: str
 ) -> None:
+    """Write extracted values to `claim`.
+
+    If any of the eleven claim fields gets a different value, the stored risk score
+    was calculated from the old values, so it is marked stale (risk_score_stale), as
+    a reviewer's correction does. Validation clears the marker when it stores a
+    score for the current values. Values equal to the stored ones leave it alone.
+    """
     changes = {
         **updates,
         "extraction_confidence": claim_completeness({**claim, **updates}),
         "extraction_source": source,
         "updated_at": utc_now(),
     }
+    changed_fields = [name for name in CLAIM_FIELDS if name in updates and updates[name] != claim.get(name)]
+    if changed_fields:
+        changes["risk_score_stale"] = True
+        logger.info("Claim %s: extraction changed %s; risk score marked stale", claim["_id"], ", ".join(changed_fields))
     await db.claims.update_one(
         {"_id": claim["_id"]},
         {"$set": changes, "$addToSet": {"document_ids": document_id}},
