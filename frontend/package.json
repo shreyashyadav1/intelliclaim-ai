@@ -21,7 +21,7 @@
     "lucide-react": "^1.21.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-dropzone": "^15.0.0",
+    "react-dropzone": "^20.2.1",
     "react-router-dom": "^7.18.0",
     "recharts": "^3.8.1"
   },
