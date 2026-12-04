@@ -436,7 +436,7 @@ average risk score; `/risk-distribution` is available to clients but not charted
 
 | Part | Command | Result (CI on `master`, 2026-11-29) |
 |---|---|---|
-| Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 610 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
+| Backend tests | `cd backend && pytest` (needs MongoDB; set `TEST_MONGODB_URI`) | 611 pass with Tesseract installed (the tests that need it are skipped without it); 94% line coverage |
 | Backend lint | `ruff check .` | clean |
 | Offline evals | `python -m evals.run --suite offline --check-thresholds`, then `python -m evals.run --dataset heldout --suite retrieval --suite classification --check-thresholds` | all thresholds met, main set and held-out |
 | Frontend | `cd frontend && npm run lint && npm test && npm run build` | lint clean, 93 tests pass, build succeeds |
