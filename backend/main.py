@@ -56,6 +56,9 @@ app = FastAPI(
     ),
     version=APP_VERSION,
     lifespan=lifespan,
+    # TracingMiddleware records the request span (route-named, with the
+    # X-Trace-Id header), so FastAPI's built-in spans would duplicate it.
+    telemetry={"tracing": False},
 )
 
 app.state.limiter = limiter
