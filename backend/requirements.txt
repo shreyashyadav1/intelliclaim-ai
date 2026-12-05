@@ -38,9 +38,9 @@ nltk==3.10.4
 
 # Tracing (services/tracing.py). chromadb depends on the same packages; pinned here
 # because the application imports them directly.
-opentelemetry-api==1.45.2
-opentelemetry-sdk==1.45.2
-opentelemetry-exporter-otlp-proto-grpc==1.45.2
+opentelemetry-api==1.45.3
+opentelemetry-sdk==1.45.3
+opentelemetry-exporter-otlp-proto-grpc==1.45.3
 
 # OCR. Pillow 13 needs fastembed 0.9 or later (fastembed 0.8.1 requires pillow<13).
 PyMuPDF==1.27.2.3
