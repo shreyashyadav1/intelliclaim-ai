@@ -31,6 +31,13 @@ async def test_request_span_is_named_after_the_route(async_client, spans):
     assert response.headers[TRACE_ID_HEADER] == format(span.context.trace_id, "032x")
 
 
+async def test_framework_spans_are_off_so_each_request_has_one_server_span(async_client, spans):
+    await async_client.get("/api/documents/doc-test-001")
+
+    assert "fastapi" not in {s.instrumentation_scope.name for s in spans.get_finished_spans()}
+    _server_span(spans)
+
+
 async def test_request_span_continues_the_callers_trace(async_client, spans):
     trace_id = "4bf92f3577b34da6a3ce929d0e0e4736"
     headers = {"traceparent": f"00-{trace_id}-00f067aa0ba902b7-01"}
