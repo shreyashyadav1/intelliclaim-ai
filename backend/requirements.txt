@@ -12,8 +12,9 @@ slowapi==0.1.10
 mcp==2.3.0
 
 # AI providers. openai must satisfy langchain-openai (>=2.45.0 since 1.8.x).
+# openai 3 uses httpx2 instead of httpx; langchain-openai 1.8.x supports both.
 groq==1.7.0
-openai==2.54.0
+openai==3.65.0
 
 # RAG: LlamaIndex ingests documents into ChromaDB with fastembed embeddings;
 # LangChain retrieves (vector or BM25 hybrid) and answers with ChatGroq/ChatOpenAI.
